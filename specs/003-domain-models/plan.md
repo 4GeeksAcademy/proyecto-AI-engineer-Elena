@@ -9,7 +9,7 @@ Todas las rutas de este plan son relativas a `packages/healthcoreDomain/` salvo 
 - [x] **`console` y `process` en el script de demo.** `tsconfig.json` usa `lib: ["ES2022"]`, que no declara `console` ni `process`. Resuelto (Elena, 2026-11-30): añadir `@types/node` como devDependency y activarlo en `tsconfig.json` (pasos 2.1 y 2.3). No se declara `console` a mano ni se sale con `throw`: el demo termina con `process.exitCode = 1` si falla alguna comprobación (paso 8.7).
 - [x] **Texto de los mensajes de error.** La spec solo fija `licence expired` (R25) y el formato general (R33: en inglés, identificado por `claimId` / `appointmentId` / `clinicianId` y campo, sin `patientId` ni `noShowReason`). Propuesta de formato: `"<id>: <campo> <problema>"`, por ejemplo `"CLM-000001: claimAmount must be greater than 0"`, `"CLM-000001: patientId has an invalid format"` (sin mostrar el valor) y `"CLN-000002: licence expired"`. Aprobado (Elena, 2026-11-30), con la condición de que los mensajes estén en inglés y no incluyan `patientId` ni `noShowReason` (R33).
 - [x] **Archivos no listados en la spec.** §1 de la spec enumera `models.ts` y los cuatro archivos de `utils/`. Este plan añade `src/utils/helpers.ts`, `src/data/sampleData.ts` y `src/demo.ts` (ver §1). Aprobados (Elena, 2026-11-30): las funciones del briefing siguen en sus archivos (criterio 2); los helpers no son API del briefing.
-- [ ] **Tipos de resultado de validación.** Se propone definir `ValidationResult` (`{ valid, errors }`) y `AppointmentValidationResult` (`{ valid, errors, warnings }`) en `src/types/models.ts`, igual que `ClaimAmountSummary` (R36), para cumplir "los tipos, en `models.ts`" (criterio 2). Confirmar.
+- [x] **Tipos de resultado de validación.** Se definen `ValidationResult` (`{ valid, errors }`) y `AppointmentValidationResult` (`{ valid, errors, warnings }`) en `src/types/models.ts`, igual que `ClaimAmountSummary` (R36), para cumplir "los tipos, en `models.ts`" (criterio 2). Aprobado (Elena, 2026-11-30).
 - [x] **Desfase en `memory-bank/progress.md`.** Decía "R1–R35" y "25 criterios"; corregido a R1–R37 y 27 criterios junto con la aprobación del plan.
 - [x] **Cambios sin commit en `spec.md`.** Son cambios de Elena; se confirman en el mismo commit que este plan.
 
@@ -57,7 +57,7 @@ Decisiones:
 | --- | --- | --- | --- |
 | 3.1 | Copiar literalmente del briefing `ClaimStatus`, `DenialReason`, `ServiceType`, `AppointmentStatus`, `ClinicianRole` y `CMEStatus`, con `export` | `src/types/models.ts` | R1 |
 | 3.2 | Copiar las interfaces `Claim`, `Appointment`, `Clinician`, `Location` y `CMEReport`, con `denialReason?`, `noShowReason?` y `confirmedAt?` opcionales | `src/types/models.ts` | R1, R2 |
-| 3.3 | Añadir `ClaimAmountSummary` y los tipos de resultado de validación (según §0) | `src/types/models.ts` | R23, R26, R36 |
+| 3.3 | Añadir `ClaimAmountSummary`, `ValidationResult` (`{ valid, errors }`) y `AppointmentValidationResult` (`{ valid, errors, warnings }`) | `src/types/models.ts` | R23, R26, R36 |
 | 3.4 | Constantes de umbral: `DENIAL_RATE_THRESHOLD = 8`, `NO_SHOW_RATE_THRESHOLD = 20`, `CME_AT_RISK_LAG_POINTS = 15`, `LICENCE_ALERT_DAYS = 90`, `LICENCE_URGENT_ALERT_DAYS = 30`, y de referencia `CME_HOURS_PHYSICIAN = 40`, `CME_HOURS_NURSE_PRACTITIONER = 30` | `src/types/models.ts` | R4 |
 | 3.5 | Lista `CLINICIAN_ROLES: ClinicianRole[]` con los cuatro valores, para la validación en tiempo de ejecución de `role` | `src/types/models.ts` | R25 |
 | 3.6 | `npm run typecheck` sin errores | — | R3, R35 |

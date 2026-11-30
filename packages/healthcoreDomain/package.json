@@ -4,7 +4,8 @@
   "private": true,
   "description": "HealthCore domain models and pure data-processing utilities (claims, appointments, CME)",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/demo.ts"
   },
   "keywords": [
     "healthcore",
@@ -14,6 +15,8 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

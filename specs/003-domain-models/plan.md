@@ -153,9 +153,9 @@ npm run demo        # R37: ✅ en todas las comprobaciones y código de salida 0
 
 Durante la implementación, cada paso termina con `npm run typecheck` y, desde el paso 2.4, `npm run demo`. Al final:
 
-- [ ] Criterio 1: `npm run typecheck` sin errores y `grep -rnw "any" src --include=*.ts` sin resultados en código.
-- [ ] Criterio 2: revisión manual de que cada función está en el archivo del briefing y los tipos en `src/types/models.ts`.
-- [ ] Criterios 3–27: ✅ en el demo (cobertura revisada en el paso 9.1).
-- [ ] Criterios 25–26, revisión manual: `grep -rn "console\|process" src --include=*.ts` confirma que solo `todayUTC()` lee el reloj y solo `demo.ts` usa `console` y `process`, ya que `@types/node` los expone a todo el paquete.
-- [ ] Criterio 28: `npm run demo` termina con código 0 (`echo $?` → `0`) y la prueba negativa (paso 9.2) da ❌ y código distinto de 0.
-- [ ] Cumplimiento: solo datos sintéticos del briefing; ningún mensaje o resultado expone `patientId` ni `noShowReason` (HIPAA / UK GDPR, R33–R34).
+- [x] Criterio 1: `npm run typecheck` sin errores y `grep -rnw "any" src --include=*.ts` sin resultados en código.
+- [x] Criterio 2: revisión manual de que cada función está en el archivo del briefing y los tipos en `src/types/models.ts`.
+- [x] Criterios 3–27: ✅ en el demo (cobertura revisada en el paso 9.1).
+- [x] Criterios 25–26, revisión manual: `grep -rn "console\|process" src --include=*.ts` confirma que solo `todayUTC()` lee el reloj y solo `demo.ts` usa `console` y `process`, ya que `@types/node` los expone a todo el paquete.
+- [x] Criterio 28: `npm run demo` termina con código 0 (`echo $?` → `0`) y la prueba negativa (paso 9.2) da ❌ y código distinto de 0.
+- [x] Cumplimiento: solo datos sintéticos del briefing; ningún mensaje o resultado expone `patientId` ni `noShowReason` (HIPAA / UK GDPR, R33–R34).

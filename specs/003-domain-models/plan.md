@@ -6,12 +6,13 @@ Todas las rutas de este plan son relativas a `packages/healthcoreDomain/` salvo 
 
 ## 0. Pendiente antes de empezar
 
-- [x] **`console` y `process` en el script de demo.** `tsconfig.json` usa `lib: ["ES2022"]`, que no declara `console` ni `process`. Resuelto (Elena, 2026-11-30): añadir `@types/node` como devDependency y activarlo en `tsconfig.json` (pasos 2.1 y 2.3). No se declara `console` a mano ni se sale con `throw`: el demo termina con `process.exitCode = 1` si falla alguna comprobación (paso 8.7).
+- [x] **`console` y `process` en el script de demo.** `tsconfig.json` usa `lib: ["ES2022"]`, que no declara `console` ni `process`. Resuelto (Elena, 2026-11-30): añadir `@types/node` como devDependency y activarlo en `tsconfig.json` (pasos 2.1 y 2.3). No se declara `console` a mano ni se sale con `throw`: el demo termina con `process.exitCode = 1` si falla alguna comprobación (paso 4.3).
 - [x] **Texto de los mensajes de error.** La spec solo fija `licence expired` (R25) y el formato general (R33: en inglés, identificado por `claimId` / `appointmentId` / `clinicianId` y campo, sin `patientId` ni `noShowReason`). Propuesta de formato: `"<id>: <campo> <problema>"`, por ejemplo `"CLM-000001: claimAmount must be greater than 0"`, `"CLM-000001: patientId has an invalid format"` (sin mostrar el valor) y `"CLN-000002: licence expired"`. Aprobado (Elena, 2026-11-30), con la condición de que los mensajes estén en inglés y no incluyan `patientId` ni `noShowReason` (R33).
 - [x] **Archivos no listados en la spec.** §1 de la spec enumera `models.ts` y los cuatro archivos de `utils/`. Este plan añade `src/utils/helpers.ts`, `src/data/sampleData.ts` y `src/demo.ts` (ver §1). Aprobados (Elena, 2026-11-30): las funciones del briefing siguen en sus archivos (criterio 2); los helpers no son API del briefing.
 - [x] **Tipos de resultado de validación.** Se definen `ValidationResult` (`{ valid, errors }`) y `AppointmentValidationResult` (`{ valid, errors, warnings }`) en `src/types/models.ts`, igual que `ClaimAmountSummary` (R36), para cumplir "los tipos, en `models.ts`" (criterio 2). Aprobado (Elena, 2026-11-30).
 - [x] **Desfase en `memory-bank/progress.md`.** Decía "R1–R35" y "25 criterios"; corregido a R1–R37 y 27 criterios junto con la aprobación del plan.
 - [x] **Cambios sin commit en `spec.md`.** Son cambios de Elena; se confirman en el mismo commit que este plan.
+- [x] **Comprobaciones desde el principio.** Aprobado (Elena, 2026-11-30): los datos de ejemplo y la base del demo (`check`) se crean justo después de los tipos (§4), y cada paso de funciones añade al demo las comprobaciones de sus criterios de aceptación. La revisión final del demo (§9) solo confirma que están los criterios 3–26 y hace la prueba negativa.
 
 ## 1. Estructura final de `src/`
 
@@ -40,7 +41,10 @@ Decisiones:
 - **Helpers en `src/utils/helpers.ts`:** un único `round(value, decimals)` (R31) y las funciones de fecha (R30) en un solo archivo, para que `transformations.ts` y `validations.ts` los compartan sin duplicar lógica. Son funciones puras.
 - **Datos de ejemplo en `src/data/sampleData.ts`:** separados del demo para que puedan reutilizarse (R34). Solo los arrays del briefing, sin datos nuevos.
 - **Demo en `src/demo.ts`:** dentro de `src/` para que `npm run typecheck` también lo compruebe. Es el único archivo que escribe en consola (R29).
+- **Comprobaciones incrementales:** el demo existe desde §4 y cada paso de §6–§8 añade sus comprobaciones, de modo que un fallo aparece en el paso que lo introduce.
 - Sin `index.ts` de reexportación: no lo pide la spec. Los consumidores importan de cada archivo; el README lo documenta.
+
+Orden de implementación: configuración → tipos → datos de ejemplo y base del demo → helpers → colecciones → búsqueda → validaciones → transformaciones → revisión final del demo → documentación.
 
 ## 2. Configuración
 
@@ -62,74 +66,83 @@ Decisiones:
 | 3.5 | Lista `CLINICIAN_ROLES: ClinicianRole[]` con los cuatro valores, para la validación en tiempo de ejecución de `role` | `src/types/models.ts` | R25 |
 | 3.6 | `npm run typecheck` sin errores | — | R3, R35 |
 
-## 4. Helpers (`src/utils/helpers.ts`)
+## 4. Datos de ejemplo y base del demo
 
 | # | Paso | Archivos | Req. |
 | --- | --- | --- | --- |
-| 4.1 | `round(value, decimals)`: `Math.round((value + Number.EPSILON) * 10 ** decimals) / 10 ** decimals` | `src/utils/helpers.ts` | R31 |
-| 4.2 | `toDateKey(iso)`: primeros 10 caracteres (`YYYY-MM-DD`), para comparar fechas y datetimes como texto | `src/utils/helpers.ts` | R30 |
-| 4.3 | `isValidDate(iso)`: formato `YYYY-MM-DD` y fecha real (crear con `Date.UTC` y comprobar que año, mes y día coinciden; rechaza `2025-02-30`) | `src/utils/helpers.ts` | R25, R30 |
-| 4.4 | `parseDateUTC(iso)` → milisegundos con `Date.UTC(año, mes − 1, día)`; `addDays(iso, n)` y `addYears(iso, n)` → `YYYY-MM-DD`; `daysBetween(from, to)` → días naturales (puede ser negativo) | `src/utils/helpers.ts` | R16, R19, R22, R30 |
-| 4.5 | `todayUTC()`: única lectura del reloj, usada solo como valor por defecto de `asOfDate` | `src/utils/helpers.ts` | R28 |
+| 4.1 | Copiar literalmente `sampleLocations`, `sampleClaims`, `sampleAppointments` y `sampleClinicians` del briefing, con `export` y tipos de `models.ts` | `src/data/sampleData.ts` | R34 |
+| 4.2 | Sustituir el demo mínimo (paso 2.4) por la base: constantes `AS_OF = "2025-05-14"`, `WEEK_ENDING = "2025-03-16"`, `OVERDUE_DATE = "2026-01-15"` y `KNOWN_LOCATION_IDS`; `check(nombre, obtenido, esperado)`, que compara con `JSON.stringify`, imprime ✅ / ❌ y cuenta fallos; `checkNoPatientData(nombre, valor)`, que serializa `valor` y comprueba que no contiene ningún `patientId` ni `noShowReason` de los datos de ejemplo; y una copia `JSON.stringify` de los arrays de ejemplo al inicio | `src/demo.ts` | R33, R34, R37 |
+| 4.3 | Bloque final, siempre al terminar el demo: comparar los arrays de ejemplo con la copia inicial (criterio 24, cubre todas las funciones llamadas antes), resumen `N/M checks passed` y `process.exitCode = 1` si hay fallos (sin `throw` ni `process.exit()`). Los pasos siguientes añaden sus comprobaciones antes de este bloque, agrupadas con los títulos de la spec §11 | `src/demo.ts` | R10, R29, R37 |
 
-## 5. Colecciones y búsqueda
+## 5. Helpers (`src/utils/helpers.ts`)
 
-| # | Paso | Archivos | Req. |
-| --- | --- | --- | --- |
-| 5.1 | `filterClaims`: bucle sobre los claims; descartar si alguna clave presente en `filters` no coincide. Devuelve un array nuevo | `src/utils/collections.ts` | R5, R10 |
-| 5.2 | `filterAppointmentsByStatus`: incluir la cita si `status.includes(cita.status)` | `src/utils/collections.ts` | R6, R10 |
-| 5.3 | `sortClaimsById`: copiar con `[...claims]` y `sort` con `localeCompare`; invertir el signo si `desc` | `src/utils/collections.ts` | R7, R10 |
-| 5.4 | `sortAppointmentsByDate`: copia + `sort` por `scheduledDate` y, si empata, por `scheduledTime` | `src/utils/collections.ts` | R8, R10 |
-| 5.5 | `groupClaimsBy`: objeto vacío; por cada claim, crear la clave si no existe y añadir el claim. Solo claves con claims | `src/utils/collections.ts` | R9 |
-| 5.6 | `findClaimById` y `findClinicianById`: bucle `for`, devolver el elemento o `null` | `src/utils/search.ts` | R11 |
-| 5.7 | `binarySearchClaimById`: `low`/`high`/`mid` con `while`, comparación de strings; `-1` si no está. No ordena el array | `src/utils/search.ts` | R12 |
-
-## 6. Validaciones (`src/utils/validations.ts`)
+Sin criterios de aceptación propios: se comprueban a través de los criterios de §7 y §8 que los usan.
 
 | # | Paso | Archivos | Req. |
 | --- | --- | --- | --- |
-| 6.1 | `validateClaim(claim, knownLocationIds, asOfDate = todayUTC())`: las 5 reglas, un mensaje por regla fallida; `valid = errors.length === 0`. Regex `/^HC-[A-Z0-9]{6}$/`. El mensaje del `patientId` no incluye su valor | `src/utils/validations.ts` | R23, R24, R28, R33 |
-| 6.2 | `validateClinician(clinician, asOfDate = todayUTC())`: horas `>= 0`, `role` en `CLINICIAN_ROLES`, `isValidDate(licenceExpiryDate)` y `licence expired` si es anterior a `asOfDate` | `src/utils/validations.ts` | R23, R25, R28, R33 |
-| 6.3 | `validateAppointment(appointment, knownLocationIds)`: `scheduledTime` con `/^([01]\d|2[0-3]):[0-5]\d$/`, sede conocida, y warning si `no_show` sin `noShowReason` (sin copiar el texto) | `src/utils/validations.ts` | R26, R33 |
-| 6.4 | `isDenialRateAboveThreshold(rate, threshold = DENIAL_RATE_THRESHOLD)` e `isNoShowRateAboveThreshold(rate, threshold = NO_SHOW_RATE_THRESHOLD)` con `>` | `src/utils/validations.ts` | R4, R27 |
+| 5.1 | `round(value, decimals)`: `Math.round((value + Number.EPSILON) * 10 ** decimals) / 10 ** decimals` | `src/utils/helpers.ts` | R31 |
+| 5.2 | `toDateKey(iso)`: primeros 10 caracteres (`YYYY-MM-DD`), para comparar fechas y datetimes como texto | `src/utils/helpers.ts` | R30 |
+| 5.3 | `isValidDate(iso)`: formato `YYYY-MM-DD` y fecha real (crear con `Date.UTC` y comprobar que año, mes y día coinciden; rechaza `2025-02-30`) | `src/utils/helpers.ts` | R25, R30 |
+| 5.4 | `parseDateUTC(iso)` → milisegundos con `Date.UTC(año, mes − 1, día)`; `addDays(iso, n)` y `addYears(iso, n)` → `YYYY-MM-DD`; `daysBetween(from, to)` → días naturales (puede ser negativo) | `src/utils/helpers.ts` | R16, R19, R22, R30 |
+| 5.5 | `todayUTC()`: única lectura del reloj, usada solo como valor por defecto de `asOfDate` | `src/utils/helpers.ts` | R28 |
 
-## 7. Transformaciones (`src/utils/transformations.ts`)
+## 6. Colecciones y búsqueda
 
-| # | Paso | Archivos | Req. |
-| --- | --- | --- | --- |
-| 7.1 | `calculateDenialRate`: `throw new Error` si el array está vacío; contar `denied` y `round(denied / total * 100, 2)` | `src/utils/transformations.ts` | R13, R31 |
-| 7.2 | `denialRateByPayer` y `denialRateByLocation`: reutilizar `groupClaimsBy` y aplicar `calculateDenialRate` a cada grupo (nunca vacío) | `src/utils/transformations.ts` | R14 |
-| 7.3 | `flagHighDenialPayers(claims, threshold = DENIAL_RATE_THRESHOLD)`: recorrer los claims en orden y añadir cada payer nuevo cuya tasa supere el umbral (`isDenialRateAboveThreshold`) | `src/utils/transformations.ts` | R15, R27 |
-| 7.4 | `summarizeClaimAmounts`: si vacío → todo `0`; bucle para `count`, `total`, `min`, `max`; `total` y `average` con `round(…, 2)` | `src/utils/transformations.ts` | R32, R36 |
-| 7.5 | `calculateNoShowCost`: rango `[addDays(weekEndingDate, −6), weekEndingDate]` comparando `toDateKey`; sumar la tarifa de cada `no_show` de la sede; `round(…, 2)` | `src/utils/transformations.ts` | R16, R30 |
-| 7.6 | `noShowRateByLocation`: por sede, contar `completed` y `no_show`; tasa `0` si el divisor es 0. Las sedes con solo otros estados aparecen con `0` | `src/utils/transformations.ts` | R17, R32 |
-| 7.7 | `flagHighNoShowLocations(appts, threshold = NO_SHOW_RATE_THRESHOLD)`: orden de primera aparición en las citas | `src/utils/transformations.ts` | R18, R27 |
-| 7.8 | `generateCMEReport`: fin de ciclo `addDays(addYears(inicio, 1), −1)`, duración `daysBetween(inicio, fin) + 1`, % transcurrido, `hoursRemaining`, `percentComplete` (100 si `required = 0`, máx. 100, 1 decimal), días restantes y estado en el orden de R20 con `CME_AT_RISK_LAG_POINTS` | `src/utils/transformations.ts` | R4, R19, R20, R31 |
-| 7.9 | `getCliniciansAtRisk`: generar el reporte y devolver los clínicos con `at_risk` u `overdue` | `src/utils/transformations.ts` | R21 |
-| 7.10 | `getCliniciansWithExpiringLicences(clinicians, asOfDate, daysThreshold = LICENCE_ALERT_DAYS)`: `daysBetween(asOfDate, licenceExpiryDate) <= daysThreshold` (incluye vencidas) | `src/utils/transformations.ts` | R4, R22 |
+Cada paso añade al demo las comprobaciones de la columna "Criterios". Estas funciones devuelven los propios registros de entrada (con `patientId`), así que el criterio 25 no se les aplica (ver §7–§8).
+
+| # | Paso | Archivos | Req. | Criterios |
+| --- | --- | --- | --- | --- |
+| 6.1 | `filterClaims`: bucle sobre los claims; descartar si alguna clave presente en `filters` no coincide. Devuelve un array nuevo | `src/utils/collections.ts`, `src/demo.ts` | R5, R10 | 3 |
+| 6.2 | `filterAppointmentsByStatus`: incluir la cita si `status.includes(cita.status)` | `src/utils/collections.ts`, `src/demo.ts` | R6, R10 | 4 |
+| 6.3 | `sortClaimsById`: copiar con `[...claims]` y `sort` con `localeCompare`; invertir el signo si `desc` | `src/utils/collections.ts`, `src/demo.ts` | R7, R10 | 5 |
+| 6.4 | `sortAppointmentsByDate`: copia + `sort` por `scheduledDate` y, si empata, por `scheduledTime` | `src/utils/collections.ts` | R8, R10 | — |
+| 6.5 | `groupClaimsBy`: objeto vacío; por cada claim, crear la clave si no existe y añadir el claim. Solo claves con claims | `src/utils/collections.ts`, `src/demo.ts` | R9 | 6 |
+| 6.6 | `findClaimById` y `findClinicianById`: bucle `for`, devolver el elemento o `null` | `src/utils/search.ts`, `src/demo.ts` | R11 | 7 |
+| 6.7 | `binarySearchClaimById`: `low`/`high`/`mid` con `while`, comparación de strings; `-1` si no está. No ordena el array | `src/utils/search.ts`, `src/demo.ts` | R12 | 8 |
+
+## 7. Validaciones (`src/utils/validations.ts`)
+
+| # | Paso | Archivos | Req. | Criterios |
+| --- | --- | --- | --- | --- |
+| 7.1 | `validateClaim(claim, knownLocationIds, asOfDate = todayUTC())`: las 5 reglas, un mensaje por regla fallida; `valid = errors.length === 0`. Regex `/^HC-[A-Z0-9]{6}$/`. El mensaje del `patientId` no incluye su valor. Demo: claim inválido del criterio 20 creado con spread sobre un ejemplo y `checkNoPatientData` sobre sus errores | `src/utils/validations.ts`, `src/demo.ts` | R23, R24, R28, R33 | 19, 20, 25 |
+| 7.2 | `validateClinician(clinician, asOfDate = todayUTC())`: horas `>= 0`, `role` en `CLINICIAN_ROLES`, `isValidDate(licenceExpiryDate)` y `licence expired` si es anterior a `asOfDate`. Demo: `checkNoPatientData` sobre los errores | `src/utils/validations.ts`, `src/demo.ts` | R23, R25, R28, R33 | 21, 25 |
+| 7.3 | `validateAppointment(appointment, knownLocationIds)`: `scheduledTime` con `/^([01]\d|2[0-3]):[0-5]\d$/`, sede conocida, y warning si `no_show` sin `noShowReason` (sin copiar el texto). Demo: citas con `"25:00"` y `no_show` sin motivo creadas con spread, y `checkNoPatientData` sobre errores y warnings | `src/utils/validations.ts`, `src/demo.ts` | R26, R33 | 22, 25 |
+| 7.4 | `isDenialRateAboveThreshold(rate, threshold = DENIAL_RATE_THRESHOLD)` e `isNoShowRateAboveThreshold(rate, threshold = NO_SHOW_RATE_THRESHOLD)` con `>` | `src/utils/validations.ts`, `src/demo.ts` | R4, R27 | 23 |
+
+## 8. Transformaciones (`src/utils/transformations.ts`)
+
+Cada paso añade al demo sus comprobaciones y `checkNoPatientData` sobre sus resultados (criterio 25).
+
+| # | Paso | Archivos | Req. | Criterios |
+| --- | --- | --- | --- | --- |
+| 8.1 | `calculateDenialRate`: `throw new Error` si el array está vacío; contar `denied` y `round(denied / total * 100, 2)`. Demo: el error de `[]` con `try/catch` | `src/utils/transformations.ts`, `src/demo.ts` | R13, R31 | 9, 25 |
+| 8.2 | `denialRateByPayer` y `denialRateByLocation`: reutilizar `groupClaimsBy` y aplicar `calculateDenialRate` a cada grupo (nunca vacío) | `src/utils/transformations.ts`, `src/demo.ts` | R14 | 10, 11, 25 |
+| 8.3 | `flagHighDenialPayers(claims, threshold = DENIAL_RATE_THRESHOLD)`: recorrer los claims en orden y añadir cada payer nuevo cuya tasa supere el umbral (`isDenialRateAboveThreshold`) | `src/utils/transformations.ts`, `src/demo.ts` | R15, R27 | 12, 25 |
+| 8.4 | `summarizeClaimAmounts`: si vacío → todo `0`; bucle para `count`, `total`, `min`, `max`; `total` y `average` con `round(…, 2)` | `src/utils/transformations.ts`, `src/demo.ts` | R32, R36 | 25, 26 |
+| 8.5 | `calculateNoShowCost`: rango `[addDays(weekEndingDate, −6), weekEndingDate]` comparando `toDateKey`; sumar la tarifa de cada `no_show` de la sede; `round(…, 2)` | `src/utils/transformations.ts`, `src/demo.ts` | R16, R30 | 13, 25 |
+| 8.6 | `noShowRateByLocation`: por sede, contar `completed` y `no_show`; tasa `0` si el divisor es 0. Las sedes con solo otros estados aparecen con `0` | `src/utils/transformations.ts`, `src/demo.ts` | R17, R32 | 14, 25 |
+| 8.7 | `flagHighNoShowLocations(appts, threshold = NO_SHOW_RATE_THRESHOLD)`: orden de primera aparición en las citas | `src/utils/transformations.ts`, `src/demo.ts` | R18, R27 | 15, 25 |
+| 8.8 | `generateCMEReport`: fin de ciclo `addDays(addYears(inicio, 1), −1)`, duración `daysBetween(inicio, fin) + 1`, % transcurrido, `hoursRemaining`, `percentComplete` (100 si `required = 0`, máx. 100, 1 decimal), días restantes y estado en el orden de R20 con `CME_AT_RISK_LAG_POINTS` | `src/utils/transformations.ts`, `src/demo.ts` | R4, R19, R20, R31 | 16, 25 |
+| 8.9 | `getCliniciansAtRisk`: generar el reporte y devolver los clínicos con `at_risk` u `overdue` | `src/utils/transformations.ts`, `src/demo.ts` | R21 | 17, 25 |
+| 8.10 | `getCliniciansWithExpiringLicences(clinicians, asOfDate, daysThreshold = LICENCE_ALERT_DAYS)`: `daysBetween(asOfDate, licenceExpiryDate) <= daysThreshold` (incluye vencidas) | `src/utils/transformations.ts`, `src/demo.ts` | R4, R22 | 18, 25 |
 
 Ninguna función usa `console`, estado global ni muta sus argumentos (R10, R29).
 
-## 8. Datos de ejemplo y demo
+## 9. Revisión final del demo
 
 | # | Paso | Archivos | Req. |
 | --- | --- | --- | --- |
-| 8.1 | Copiar literalmente `sampleLocations`, `sampleClaims`, `sampleAppointments` y `sampleClinicians` del briefing, con `export` y tipos de `models.ts` | `src/data/sampleData.ts` | R34 |
-| 8.2 | Demo: constantes `AS_OF = "2025-05-14"`, `WEEK_ENDING = "2025-03-16"`, `OVERDUE_DATE = "2026-01-15"` y `KNOWN_LOCATION_IDS`; función `check(nombre, obtenido, esperado)` que compara con `JSON.stringify`, imprime ✅ / ❌ y cuenta fallos | `src/demo.ts` | R37 |
-| 8.3 | Una o varias llamadas a `check` por cada criterio 3–26, agrupadas con los mismos títulos que la spec §11. Para los IDs, comparar listas de `claimId` / `appointmentId` / `clinicianId` | `src/demo.ts` | R5–R27, R36 |
-| 8.4 | Casos especiales: error de `calculateDenialRate([])` con `try/catch` (criterio 9); claim inválido del criterio 20 y cita con `"25:00"` / `no_show` sin motivo (criterio 22) creados con spread sobre un ejemplo | `src/demo.ts` | R13, R24, R26 |
-| 8.5 | No mutación (criterio 24): `JSON.stringify` de los arrays de ejemplo antes y después de llamar a todas las funciones | `src/demo.ts` | R10, R29 |
-| 8.6 | Privacidad (criterio 25): serializar todos los resultados y errores generados y comprobar que no contienen ningún `patientId` ni `noShowReason` de los datos de ejemplo | `src/demo.ts` | R33 |
-| 8.7 | Resumen final `N/M checks passed`; si hay fallos, `process.exitCode = 1` (sin `throw` ni `process.exit()`, para que termine de imprimir) | `src/demo.ts` | R37 |
+| 9.1 | Revisar que el demo tiene al menos una comprobación de cada criterio 3–26 (también el 24, en el bloque final, y el 25 en §7–§8) y que `npm run demo` muestra ✅ en todas | `src/demo.ts` | R37 |
+| 9.2 | Prueba negativa: cambiar temporalmente un valor esperado, comprobar ❌ y código de salida distinto de 0, revertir y volver a ejecutar con todo ✅ | `src/demo.ts` | R37 |
 
-## 9. Documentación y estado
+## 10. Documentación y estado
 
 | # | Paso | Archivos |
 | --- | --- | --- |
-| 9.1 | README del paquete: estado, estructura de `src/`, API pública por archivo (firma y una línea), constantes, decisiones de fechas/redondeo/privacidad, comandos (`npm install`, `npm run typecheck`, `npm run demo`) y resultado de la verificación | `packages/healthcoreDomain/README.md` |
-| 9.2 | Actualizar el Hito 2 (estado, R1–R37, 27 criterios, archivos creados, resultado de typecheck y demo) y los próximos pasos (exigido por `agents.md` antes de cada commit) | `memory-bank/progress.md` (raíz del repo) |
+| 10.1 | README del paquete: estado, estructura de `src/`, API pública por archivo (firma y una línea), constantes, decisiones de fechas/redondeo/privacidad, comandos (`npm install`, `npm run typecheck`, `npm run demo`) y resultado de la verificación | `packages/healthcoreDomain/README.md` |
+| 10.2 | Actualizar el Hito 2 (estado, R1–R37, 27 criterios, archivos creados, resultado de typecheck y demo) y los próximos pasos (exigido por `agents.md` antes de cada commit) | `memory-bank/progress.md` (raíz del repo) |
 
-## 10. Verificación
+## 11. Verificación
 
 Comandos, dentro de `packages/healthcoreDomain/`:
 
@@ -138,14 +151,11 @@ npm run typecheck   # R35: sin salida = sin errores
 npm run demo        # R37: ✅ en todas las comprobaciones y código de salida 0
 ```
 
+Durante la implementación, cada paso termina con `npm run typecheck` y, desde el paso 2.4, `npm run demo`. Al final:
+
 - [ ] Criterio 1: `npm run typecheck` sin errores y `grep -rnw "any" src --include=*.ts` sin resultados en código.
 - [ ] Criterio 2: revisión manual de que cada función está en el archivo del briefing y los tipos en `src/types/models.ts`.
-- [ ] Criterios 3–8 (colecciones y búsqueda): ✅ en el demo.
-- [ ] Criterios 9–12 (denegación): ✅ en el demo.
-- [ ] Criterios 13–15 (no-shows): ✅ en el demo.
-- [ ] Criterios 16–18 (CME con `2025-05-14` y `2026-01-15`): ✅ en el demo.
-- [ ] Criterios 19–23 (validaciones): ✅ en el demo.
-- [ ] Criterios 24–25 (no mutación, privacidad): ✅ en el demo; revisión manual (`grep -rn "console\|process" src --include=*.ts`) de que solo `todayUTC()` lee el reloj y solo `demo.ts` usa `console` y `process`, ya que `@types/node` los expone a todo el paquete.
-- [ ] Criterio 26 (agregaciones): ✅ en el demo.
-- [ ] Criterio 27: `npm run demo` termina con código 0 (`echo $?` → `0`). Prueba negativa: cambiar temporalmente un valor esperado, comprobar ❌ y código distinto de 0, y revertir.
+- [ ] Criterios 3–26: ✅ en el demo (cobertura revisada en el paso 9.1).
+- [ ] Criterios 24–25, revisión manual: `grep -rn "console\|process" src --include=*.ts` confirma que solo `todayUTC()` lee el reloj y solo `demo.ts` usa `console` y `process`, ya que `@types/node` los expone a todo el paquete.
+- [ ] Criterio 27: `npm run demo` termina con código 0 (`echo $?` → `0`) y la prueba negativa (paso 9.2) da ❌ y código distinto de 0.
 - [ ] Cumplimiento: solo datos sintéticos del briefing; ningún mensaje o resultado expone `patientId` ni `noShowReason` (HIPAA / UK GDPR, R33–R34).

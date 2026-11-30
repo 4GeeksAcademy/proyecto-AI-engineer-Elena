@@ -8,8 +8,9 @@ Construir la lógica de procesamiento de datos que alimentará el dashboard de o
 
 - **Dentro:** paquete `packages/healthcoreDomain/` con:
   - `src/types/models.ts`: interfaces, tipos y constantes de umbral.
-  - `src/utils/collections.ts`, `search.ts`, `transformations.ts` y `validations.ts`: las funciones listadas en el briefing.
-- **Fuera:** dashboard o UI, lectura de CSV o fuentes reales, persistencia, red, IA, Reino Unido (moneda, claims del NHS, créditos CPD), lista fija de las 12 clínicas y cualquier función no listada en `requirements.md`.
+  - `src/utils/collections.ts`, `search.ts`, `transformations.ts` y `validations.ts`: las funciones listadas en el briefing, más `validateAppointment` (R26) y `summarizeClaimAmounts` (R36).
+  - Un script de verificación que se ejecuta con `npm run demo` (R37).
+- **Fuera:** dashboard o UI, lectura de CSV o fuentes reales, persistencia, red, IA, Reino Unido (moneda, claims del NHS, créditos CPD), lista fija de las 12 clínicas y cualquier otra función no listada en `requirements.md` o en esta spec.
 
 ## 2. Modelo de datos (`src/types/models.ts`)
 
@@ -32,17 +33,18 @@ Construir la lógica de procesamiento de datos que alimentará el dashboard de o
 - **R11 `findClaimById` / `findClinicianById`:** SHALL hacer búsqueda lineal y devolver el elemento o `null`.
 - **R12 `binarySearchClaimById`:** SHALL hacer búsqueda binaria sobre un arreglo ordenado ascendentemente por `claimId` y devolver el índice o `-1`. Con IDs duplicados, cualquier índice válido es correcto. La función SHALL NOT ordenar el arreglo: el orden previo es responsabilidad de quien la llama.
 
-## 5. Tasa de denegación (`src/utils/transformations.ts`)
+## 5. Tasa de denegación y agregaciones (`src/utils/transformations.ts`)
 
 - **R13 `calculateDenialRate`:** SHALL devolver `denied / total de claims × 100`, redondeado a 2 decimales. Solo cuenta `status === "denied"`; `appealed` no cuenta. IF el arreglo está vacío, THEN SHALL lanzar un error.
 - **R14 `denialRateByPayer` / `denialRateByLocation`:** SHALL aplicar R13 a cada grupo por `payerName` o `locationId`. Solo aparecen payers o sedes presentes en los claims.
-- **R15 `flagHighDenialPayers`:** SHALL devolver los payers cuya tasa sea **estrictamente mayor** que el umbral (por defecto 8). IF ninguno lo supera, THEN devuelve `[]`.
+- **R15 `flagHighDenialPayers`:** SHALL devolver los payers cuya tasa sea **estrictamente mayor** que el umbral (por defecto 8), en el orden en que aparecen por primera vez en los claims. IF ninguno lo supera, THEN devuelve `[]`.
+- **R36 `summarizeClaimAmounts(claims)`:** SHALL devolver un `ClaimAmountSummary` `{ count, total, average, min, max }` calculado sobre `claimAmount`, con `total` y `average` redondeados a 2 decimales. El tipo `ClaimAmountSummary` SHALL definirse en `src/types/models.ts`. IF el arreglo está vacío, THEN SHALL devolver todos los valores a `0`, sin lanzar error. Cubre las agregaciones que pide el ejercicio (conteo, total, promedio, máximo y mínimo).
 
 ## 6. No-shows (`src/utils/transformations.ts`)
 
 - **R16 `calculateNoShowCost`:** SHALL sumar `location.averageConsultationFee[serviceType]` de las citas `no_show` de esa sede con `scheduledDate` entre `weekEndingDate − 6 días` y `weekEndingDate`, ambos incluidos. Resultado en USD redondeado a 2 decimales; `0` si no hay no-shows.
 - **R17 `noShowRateByLocation`:** SHALL devolver por sede `no_show / (completed + no_show) × 100`, redondeado a 2 decimales. Se excluyen `scheduled`, `confirmed` y `cancelled`. Sin citas que cuenten → `0`.
-- **R18 `flagHighNoShowLocations`:** SHALL devolver las sedes con tasa **estrictamente mayor** que el umbral (por defecto 20).
+- **R18 `flagHighNoShowLocations`:** SHALL devolver las sedes con tasa **estrictamente mayor** que el umbral (por defecto 20), en el orden en que aparecen por primera vez en las citas.
 
 ## 7. Cumplimiento CME (`src/utils/transformations.ts`)
 
@@ -59,7 +61,7 @@ Construir la lógica de procesamiento de datos que alimentará el dashboard de o
   3. `at_risk`: `% transcurrido − percentComplete` **estrictamente mayor** que 15.
   4. `on_track`: en cualquier otro caso.
 - **R21 `getCliniciansAtRisk`:** SHALL devolver los clínicos con estado `at_risk` u `overdue` según R20.
-- **R22 `getCliniciansWithExpiringLicences`:** SHALL devolver los clínicos cuya licencia vence en `daysThreshold` días naturales o menos desde `asOfDate` (por defecto 90; 30 para alertas urgentes).
+- **R22 `getCliniciansWithExpiringLicences`:** SHALL devolver los clínicos cuya licencia vence en `daysThreshold` días naturales o menos desde `asOfDate` (por defecto 90; 30 para alertas urgentes). Las licencias **ya vencidas** (días restantes negativos) SHALL incluirse.
 
 ## 8. Validaciones (`src/utils/validations.ts`)
 
@@ -83,13 +85,14 @@ Construir la lógica de procesamiento de datos que alimentará el dashboard de o
 
 ## 9. Reglas transversales
 
-- **R29 (funciones puras):** Las funciones SHALL trabajar solo con sus parámetros, sin estado global ni efectos secundarios (sin red, archivos, almacenamiento ni `console`). Única excepción: R28.
+- **R29 (funciones puras):** Las funciones SHALL trabajar solo con sus parámetros, sin estado global ni efectos secundarios (sin red, archivos, almacenamiento ni `console`). Única excepción: R28. El script de verificación (R37) no forma parte de la API del paquete y sí puede escribir en consola.
 - **R30 (fechas):** Las fechas SHALL tratarse en UTC y compararse como `YYYY-MM-DD`, sin hora ni zona local de la sede.
 - **R31 (redondeo):** Todo redondeo SHALL pasar por un único helper `round(value, decimals)` que corrija errores de coma flotante (`Number.EPSILON`).
 - **R32 (casos límite):** Las funciones SHALL manejar arreglos vacíos, divisiones por cero y campos opcionales ausentes sin lanzar errores, salvo el error explícito de R13.
 - **R33 (privacidad):** Los mensajes de error y los resultados SHALL NOT incluir `patientId` ni `noShowReason`. Se identifican por `claimId`, `appointmentId` o `clinicianId` y el campo que falla. Mensajes en inglés.
 - **R34 (datos):** Ejemplos y verificaciones SHALL usar solo los datos sintéticos de `requirements.md`.
 - **R35 (comprobación de tipos):** `npm run typecheck` (`tsc --noEmit`, modo `strict`) SHALL terminar sin errores dentro de `packages/healthcoreDomain/`.
+- **R37 (comprobación de resultados):** `npm run demo` SHALL ejecutar con `tsx` un script que compruebe los criterios de aceptación 3–26 con los datos de ejemplo y muestre ✅ o ❌ por cada comprobación. SHALL usar una función propia `check(nombre, obtenido, esperado)`, sin librerías de testing, y terminar con código de salida distinto de 0 si alguna comprobación falla.
 
 ## 10. Reglas de negocio
 
@@ -123,12 +126,12 @@ Fechas de referencia según "Aclaraciones de implementación": `asOfDate = 2025-
 9. `calculateDenialRate(claims)` → `40`; `calculateDenialRate([])` lanza un error.
 10. `denialRateByPayer` → BlueCross `50`, Aetna `100`, Medicare `0`, Cigna `0`.
 11. `denialRateByLocation` → `us-tx-001` `50`, `us-fl-001` `50`, `us-ga-001` `0`.
-12. `flagHighDenialPayers(claims)` → BlueCross y Aetna; con umbral `100` → `[]`.
+12. `flagHighDenialPayers(claims)` → `["BlueCross", "Aetna"]`, en ese orden; con umbral `100` → `[]`.
 
 **No-shows**
 13. `calculateNoShowCost` con `weekEndingDate = 2025-03-16` → `us-tx-001` `220`, `us-fl-001` `555`, `us-ga-001` `0`.
 14. `noShowRateByLocation` → `us-tx-001` `50`, `us-fl-001` `100`, `us-ga-001` `0`.
-15. `flagHighNoShowLocations(appts)` → `us-tx-001`, `us-fl-001`.
+15. `flagHighNoShowLocations(appts)` → `["us-tx-001", "us-fl-001"]`, en ese orden (orden de primera aparición).
 
 **CME (`asOfDate = 2025-05-14`)**
 16. `generateCMEReport` devuelve:
@@ -140,7 +143,7 @@ Fechas de referencia según "Aclaraciones de implementación": `asOfDate = 2025-
     | CLN-000003 David Okafor | 0 | 100 | `complete` | 231 | 597 |
 
 17. `getCliniciansAtRisk` → Sandra. Con `asOfDate = 2026-01-15` → Marcus y Sandra (`overdue`); David sigue `complete`.
-18. `getCliniciansWithExpiringLicences` con 90 días y con 30 días → solo Sandra.
+18. `getCliniciansWithExpiringLicences` con 90 días y con 30 días → solo Sandra. Con `asOfDate = 2026-01-15` y 90 días → solo Sandra (licencia ya vencida).
 
 **Validaciones**
 19. Los 5 claims de ejemplo son válidos con `asOfDate = 2025-05-14`.
@@ -153,9 +156,18 @@ Fechas de referencia según "Aclaraciones de implementación": `asOfDate = 2025-
 24. Ninguna función modifica sus argumentos ni usa estado global (salvo R28).
 25. Ningún mensaje de error ni resultado contiene un `patientId` ni un `noShowReason`.
 
-## 12. Decisiones a confirmar
+**Agregaciones**
+26. `summarizeClaimAmounts(claims)` → `{ count: 5, total: 1095, average: 219, min: 150, max: 340 }`; con `[]` → todos los valores a `0`.
 
-1. **`validateAppointment` (R26)** es la única función que no está en la lista del briefing. Se incluye porque `Appointment` tiene reglas de validación propias y no había función para aplicarlas; está documentada en "Aclaraciones de implementación". Si se prefiere ceñirse estrictamente a la lista, se elimina R26 y el criterio 22.
-2. **Cómo verificar los criterios 3–25:** el briefing solo exige un comando de TypeScript (`npm run typecheck`), que comprueba tipos pero no resultados. Se decide en el plan (por ejemplo, pruebas automáticas o un script de demo).
-3. **Licencias ya vencidas en R22:** con días restantes negativos, ¿cuentan como "vence dentro del umbral"? Con las fechas de referencia no ocurre; queda pendiente.
-4. **Orden de los resultados** de `flagHighDenialPayers` y `flagHighNoShowLocations`: el briefing no lo fija; los criterios comprueban el contenido, no el orden.
+**Verificación**
+27. `npm run demo` muestra ✅ en todas las comprobaciones y termina con código 0.
+
+## 12. Decisiones tomadas
+
+Resueltas el 2026-11-30:
+
+1. **`validateAppointment` (R26):** se mantiene, aunque no está en la lista del briefing, porque `Appointment` tiene reglas de validación propias.
+2. **Verificación de resultados (R37):** `npm run typecheck` solo comprueba tipos; los resultados se comprueban con un script ejecutado por `npm run demo`.
+3. **Licencias ya vencidas (R22):** cuentan como "vence dentro del umbral".
+4. **Orden de los resultados (R15, R18):** orden de primera aparición en los datos de entrada.
+5. **Agregaciones (R36):** se añade `summarizeClaimAmounts` para cubrir promedio, máximo y mínimo, que pide el ejercicio y no estaban en el briefing.

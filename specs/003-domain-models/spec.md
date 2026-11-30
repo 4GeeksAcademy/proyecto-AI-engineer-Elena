@@ -89,10 +89,10 @@ Construir la lógica de procesamiento de datos que alimentará el dashboard de o
 - **R30 (fechas):** Las fechas SHALL tratarse en UTC y compararse como `YYYY-MM-DD`, sin hora ni zona local de la sede.
 - **R31 (redondeo):** Todo redondeo SHALL pasar por un único helper `round(value, decimals)` que corrija errores de coma flotante (`Number.EPSILON`).
 - **R32 (casos límite):** Las funciones SHALL manejar arreglos vacíos, divisiones por cero y campos opcionales ausentes sin lanzar errores, salvo el error explícito de R13.
-- **R33 (privacidad):** Los mensajes de error y los resultados SHALL NOT incluir `patientId` ni `noShowReason`. Se identifican por `claimId`, `appointmentId` o `clinicianId` y el campo que falla. Mensajes en inglés.
+- **R33 (privacidad):** Los mensajes de error y los resultados calculados (tasas, informes, resúmenes) SHALL NOT incluir `patientId` ni `noShowReason`. Se identifican por `claimId`, `appointmentId` o `clinicianId` y el campo que falla. Mensajes en inglés.
 - **R34 (datos):** Ejemplos y verificaciones SHALL usar solo los datos sintéticos de `requirements.md`.
 - **R35 (comprobación de tipos):** `npm run typecheck` (`tsc --noEmit`, modo `strict`) SHALL terminar sin errores dentro de `packages/healthcoreDomain/`.
-- **R37 (comprobación de resultados):** `npm run demo` SHALL ejecutar con `tsx` un script que compruebe los criterios de aceptación 3–26 con los datos de ejemplo y muestre ✅ o ❌ por cada comprobación. SHALL usar una función propia `check(nombre, obtenido, esperado)`, sin librerías de testing, y terminar con código de salida distinto de 0 si alguna comprobación falla.
+- **R37 (comprobación de resultados):** `npm run demo` SHALL ejecutar con `tsx` un script que compruebe los criterios de aceptación 3–27 con los datos de ejemplo y muestre ✅ o ❌ por cada comprobación. SHALL usar una función propia `check(nombre, obtenido, esperado)`, sin librerías de testing, y terminar con código de salida distinto de 0 si alguna comprobación falla.
 
 ## 10. Reglas de negocio
 
@@ -118,23 +118,24 @@ Fechas de referencia según "Aclaraciones de implementación": `asOfDate = 2025-
 3. `filterClaims(claims, { locationId: "us-tx-001", status: "denied" })` → `[CLM-000004]`; con `{}` → los 5 claims.
 4. `filterAppointmentsByStatus(appts, ["completed"])` → `APT-000001`, `APT-000004`.
 5. `sortClaimsById(claims, "desc")` → `CLM-000005 … CLM-000001`, y el arreglo original no cambia.
-6. `groupClaimsBy(claims, "status")` → `approved: [1, 3]`, `denied: [2, 4]`, `pending: [5]`.
-7. `findClaimById(claims, "CLM-000003")` → el claim; con `"CLM-999999"` → `null`.
-8. `binarySearchClaimById(asc, "CLM-000003")` → `2`; con `"CLM-999999"` → `-1`.
+6. `sortAppointmentsByDate(appts, "asc")` → `APT-000001 … APT-000005`; con `"desc"` → orden inverso; el arreglo original no cambia. Desempate por hora (R8): una copia de `APT-000001` con la misma fecha y `scheduledTime: "08:00"`, creada en el demo a partir de los datos de ejemplo, va antes que `APT-000001` en `"asc"`.
+7. `groupClaimsBy(claims, "status")` → `approved: [1, 3]`, `denied: [2, 4]`, `pending: [5]`.
+8. `findClaimById(claims, "CLM-000003")` → el claim; con `"CLM-999999"` → `null`.
+9. `binarySearchClaimById(asc, "CLM-000003")` → `2`; con `"CLM-999999"` → `-1`.
 
 **Denegación**
-9. `calculateDenialRate(claims)` → `40`; `calculateDenialRate([])` lanza un error.
-10. `denialRateByPayer` → BlueCross `50`, Aetna `100`, Medicare `0`, Cigna `0`.
-11. `denialRateByLocation` → `us-tx-001` `50`, `us-fl-001` `50`, `us-ga-001` `0`.
-12. `flagHighDenialPayers(claims)` → `["BlueCross", "Aetna"]`, en ese orden; con umbral `100` → `[]`.
+10. `calculateDenialRate(claims)` → `40`; `calculateDenialRate([])` lanza un error.
+11. `denialRateByPayer` → BlueCross `50`, Aetna `100`, Medicare `0`, Cigna `0`.
+12. `denialRateByLocation` → `us-tx-001` `50`, `us-fl-001` `50`, `us-ga-001` `0`.
+13. `flagHighDenialPayers(claims)` → `["BlueCross", "Aetna"]`, en ese orden; con umbral `100` → `[]`.
 
 **No-shows**
-13. `calculateNoShowCost` con `weekEndingDate = 2025-03-16` → `us-tx-001` `220`, `us-fl-001` `555`, `us-ga-001` `0`.
-14. `noShowRateByLocation` → `us-tx-001` `50`, `us-fl-001` `100`, `us-ga-001` `0`.
-15. `flagHighNoShowLocations(appts)` → `["us-tx-001", "us-fl-001"]`, en ese orden (orden de primera aparición).
+14. `calculateNoShowCost` con `weekEndingDate = 2025-03-16` → `us-tx-001` `220`, `us-fl-001` `555`, `us-ga-001` `0`.
+15. `noShowRateByLocation` → `us-tx-001` `50`, `us-fl-001` `100`, `us-ga-001` `0`.
+16. `flagHighNoShowLocations(appts)` → `["us-tx-001", "us-fl-001"]`, en ese orden (orden de primera aparición).
 
 **CME (`asOfDate = 2025-05-14`)**
-16. `generateCMEReport` devuelve:
+17. `generateCMEReport` devuelve:
 
     | Clínico | `hoursRemaining` | `percentComplete` | Estado | `daysRemainingInCycle` | `licenceDaysRemaining` |
     | --- | --- | --- | --- | --- | --- |
@@ -142,25 +143,25 @@ Fechas de referencia según "Aclaraciones de implementación": `asOfDate = 2025-
     | CLN-000002 Sandra Flores | 24 | 20 | `at_risk` | 231 | 1 |
     | CLN-000003 David Okafor | 0 | 100 | `complete` | 231 | 597 |
 
-17. `getCliniciansAtRisk` → Sandra. Con `asOfDate = 2026-01-15` → Marcus y Sandra (`overdue`); David sigue `complete`.
-18. `getCliniciansWithExpiringLicences` con 90 días y con 30 días → solo Sandra. Con `asOfDate = 2026-01-15` y 90 días → solo Sandra (licencia ya vencida).
+18. `getCliniciansAtRisk` → Sandra. Con `asOfDate = 2026-01-15` → Marcus y Sandra (`overdue`); David sigue `complete`.
+19. `getCliniciansWithExpiringLicences` con 90 días y con 30 días → solo Sandra. Con `asOfDate = 2026-01-15` y 90 días → solo Sandra (licencia ya vencida).
 
 **Validaciones**
-19. Los 5 claims de ejemplo son válidos con `asOfDate = 2025-05-14`.
-20. Un claim con `claimAmount: 0`, `submissionDate` posterior a `asOfDate`, sede desconocida, `denied` sin `denialReason` y `patientId: "HC-12"` → `valid: false` y exactamente 5 errores.
-21. `validateClinician` con `asOfDate = 2025-05-14` → los 3 clínicos son válidos. Con `2026-01-15` → Sandra da `licence expired`.
-22. `validateAppointment`: las 5 citas de ejemplo son válidas y sin warnings. `scheduledTime: "25:00"` → error. Un `no_show` sin `noShowReason` → `valid: true` y 1 warning.
-23. `isDenialRateAboveThreshold(8)` → `false`; `(8.01)` → `true`. `isNoShowRateAboveThreshold(20)` → `false`; `(20.01)` → `true`.
+20. Los 5 claims de ejemplo son válidos con `asOfDate = 2025-05-14`.
+21. Un claim con `claimAmount: 0`, `submissionDate` posterior a `asOfDate`, sede desconocida, `denied` sin `denialReason` y `patientId: "HC-12"` → `valid: false` y exactamente 5 errores.
+22. `validateClinician` con `asOfDate = 2025-05-14` → los 3 clínicos son válidos. Con `2026-01-15` → Sandra da `licence expired`.
+23. `validateAppointment`: las 5 citas de ejemplo son válidas y sin warnings. `scheduledTime: "25:00"` → error. Un `no_show` sin `noShowReason` → `valid: true` y 1 warning.
+24. `isDenialRateAboveThreshold(8)` → `false`; `(8.01)` → `true`. `isNoShowRateAboveThreshold(20)` → `false`; `(20.01)` → `true`.
 
 **Calidad**
-24. Ninguna función modifica sus argumentos ni usa estado global (salvo R28).
-25. Ningún mensaje de error ni resultado contiene un `patientId` ni un `noShowReason`.
+25. Ninguna función modifica sus argumentos ni usa estado global (salvo R28).
+26. Ningún mensaje de error ni resultado calculado (tasas, informes CME, resúmenes, listas de payers o sedes) contiene un `patientId` ni un `noShowReason`. No se aplica a las funciones de colecciones y búsqueda, que devuelven los propios claims, citas o clínicos recibidos.
 
 **Agregaciones**
-26. `summarizeClaimAmounts(claims)` → `{ count: 5, total: 1095, average: 219, min: 150, max: 340 }`; con `[]` → todos los valores a `0`.
+27. `summarizeClaimAmounts(claims)` → `{ count: 5, total: 1095, average: 219, min: 150, max: 340 }`; con `[]` → todos los valores a `0`.
 
 **Verificación**
-27. `npm run demo` muestra ✅ en todas las comprobaciones y termina con código 0.
+28. `npm run demo` muestra ✅ en todas las comprobaciones y termina con código 0.
 
 ## 12. Decisiones tomadas
 
@@ -171,3 +172,5 @@ Resueltas el 2026-11-30:
 3. **Licencias ya vencidas (R22):** cuentan como "vence dentro del umbral".
 4. **Orden de los resultados (R15, R18):** orden de primera aparición en los datos de entrada.
 5. **Agregaciones (R36):** se añade `summarizeClaimAmounts` para cubrir promedio, máximo y mínimo, que pide el ejercicio y no estaban en el briefing.
+6. **Criterio de `sortAppointmentsByDate` (criterio 6):** se añade para que la función tenga comprobación propia, incluido el desempate por hora (R8).
+7. **Alcance de la privacidad (R33, criterio 26):** se refiere a mensajes de error y resultados calculados, no a las funciones de colecciones y búsqueda, que devuelven los registros recibidos.

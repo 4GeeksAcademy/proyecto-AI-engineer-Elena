@@ -9,23 +9,13 @@ export function filterClaims(
   claims: Claim[],
   filters: Partial<Pick<Claim, "locationId" | "status" | "payerName" | "serviceType">>,
 ): Claim[] {
-  const result: Claim[] = [];
-  for (const claim of claims) {
-    if (filters.locationId !== undefined && claim.locationId !== filters.locationId) {
-      continue;
-    }
-    if (filters.status !== undefined && claim.status !== filters.status) {
-      continue;
-    }
-    if (filters.payerName !== undefined && claim.payerName !== filters.payerName) {
-      continue;
-    }
-    if (filters.serviceType !== undefined && claim.serviceType !== filters.serviceType) {
-      continue;
-    }
-    result.push(claim);
-  }
-  return result;
+  return claims.filter(
+    (claim) =>
+      (filters.locationId === undefined || claim.locationId === filters.locationId) &&
+      (filters.status === undefined || claim.status === filters.status) &&
+      (filters.payerName === undefined || claim.payerName === filters.payerName) &&
+      (filters.serviceType === undefined || claim.serviceType === filters.serviceType),
+  );
 }
 
 // Returns the appointments whose status matches ANY of the given statuses (R6).
@@ -33,13 +23,7 @@ export function filterAppointmentsByStatus(
   appointments: Appointment[],
   status: AppointmentStatus[],
 ): Appointment[] {
-  const result: Appointment[] = [];
-  for (const appointment of appointments) {
-    if (status.includes(appointment.status)) {
-      result.push(appointment);
-    }
-  }
-  return result;
+  return appointments.filter((appointment) => status.includes(appointment.status));
 }
 
 // Returns a new array sorted alphanumerically by claimId (R7).

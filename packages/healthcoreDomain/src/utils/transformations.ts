@@ -30,12 +30,7 @@ export function calculateDenialRate(claims: Claim[]): number {
   if (claims.length === 0) {
     throw new Error("calculateDenialRate: claims must not be empty");
   }
-  let denied = 0;
-  for (const claim of claims) {
-    if (claim.status === "denied") {
-      denied++;
-    }
-  }
+  const denied = claims.reduce((count, claim) => (claim.status === "denied" ? count + 1 : count), 0);
   return round((denied / claims.length) * 100, 2);
 }
 
@@ -86,18 +81,9 @@ export function summarizeClaimAmounts(claims: Claim[]): ClaimAmountSummary {
   if (claims.length === 0) {
     return { count: 0, total: 0, average: 0, min: 0, max: 0 };
   }
-  let total = 0;
-  let min = Infinity;
-  let max = -Infinity;
-  for (const claim of claims) {
-    total += claim.claimAmount;
-    if (claim.claimAmount < min) {
-      min = claim.claimAmount;
-    }
-    if (claim.claimAmount > max) {
-      max = claim.claimAmount;
-    }
-  }
+  const total = claims.reduce((sum, claim) => sum + claim.claimAmount, 0);
+  const min = claims.reduce((lowest, claim) => Math.min(lowest, claim.claimAmount), Infinity);
+  const max = claims.reduce((highest, claim) => Math.max(highest, claim.claimAmount), -Infinity);
   return {
     count: claims.length,
     total: round(total, 2),
@@ -121,18 +107,15 @@ export function calculateNoShowCost(
 ): number {
   const weekEnd = toDateKey(weekEndingDate);
   const weekStart = addDays(weekEnd, -6);
-  let cost = 0;
-  for (const appointment of appointments) {
+  const cost = appointments.reduce((sum, appointment) => {
     const date = toDateKey(appointment.scheduledDate);
-    if (
+    const counts =
       appointment.status === "no_show" &&
       appointment.locationId === location.locationId &&
       date >= weekStart &&
-      date <= weekEnd
-    ) {
-      cost += location.averageConsultationFee[appointment.serviceType];
-    }
-  }
+      date <= weekEnd;
+    return counts ? sum + location.averageConsultationFee[appointment.serviceType] : sum;
+  }, 0);
   return round(cost, 2);
 }
 
@@ -189,9 +172,8 @@ export function flagHighNoShowLocations(
 // complete → overdue → at_risk → on_track.
 export function generateCMEReport(clinicians: Clinician[], asOfDate: string): CMEReport[] {
   const asOf = toDateKey(asOfDate);
-  const report: CMEReport[] = [];
 
-  for (const clinician of clinicians) {
+  return clinicians.map((clinician): CMEReport => {
     const required = clinician.cmeHoursRequired;
     const logged = clinician.cmeHoursLogged;
 
@@ -214,7 +196,7 @@ export function generateCMEReport(clinicians: Clinician[], asOfDate: string): CM
       complianceStatus = "at_risk";
     }
 
-    report.push({
+    return {
       clinicianId: clinician.clinicianId,
       fullName: `${clinician.firstName} ${clinician.lastName}`,
       role: clinician.role,
@@ -227,24 +209,18 @@ export function generateCMEReport(clinicians: Clinician[], asOfDate: string): CM
       complianceStatus,
       licenceExpiryDate: clinician.licenceExpiryDate,
       licenceDaysRemaining: daysBetween(asOf, clinician.licenceExpiryDate),
-    });
-  }
-
-  return report;
+    };
+  });
 }
 
 // Clinicians whose CME status is "at_risk" or "overdue" (R21).
 export function getCliniciansAtRisk(clinicians: Clinician[], asOfDate: string): Clinician[] {
+  // generateCMEReport keeps the order of clinicians, so index i matches.
   const report = generateCMEReport(clinicians, asOfDate);
-  const result: Clinician[] = [];
-  for (let i = 0; i < clinicians.length; i++) {
-    const clinician = clinicians[i];
+  return clinicians.filter((_clinician, i) => {
     const status = report[i]?.complianceStatus;
-    if (clinician !== undefined && (status === "at_risk" || status === "overdue")) {
-      result.push(clinician);
-    }
-  }
-  return result;
+    return status === "at_risk" || status === "overdue";
+  });
 }
 
 // Clinicians whose licence expires within daysThreshold calendar days of
@@ -255,11 +231,7 @@ export function getCliniciansWithExpiringLicences(
   asOfDate: string,
   daysThreshold: number = LICENCE_ALERT_DAYS,
 ): Clinician[] {
-  const result: Clinician[] = [];
-  for (const clinician of clinicians) {
-    if (daysBetween(asOfDate, clinician.licenceExpiryDate) <= daysThreshold) {
-      result.push(clinician);
-    }
-  }
-  return result;
+  return clinicians.filter(
+    (clinician) => daysBetween(asOfDate, clinician.licenceExpiryDate) <= daysThreshold,
+  );
 }

@@ -8,22 +8,22 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 1: base y configuración (plan §2)
 
-- [ ] T1 -- Crear `.env.example` con `NEXT_PUBLIC_API_URL=https://playground.4geeks.com/tracker/api/v1` y un comentario, sin secretos. Archivo: `.env.example` (R41). Comprueba: el archivo solo contiene esa variable y el comentario.
-- [ ] T2 -- Comprobar que `.env.local` contiene `NEXT_PUBLIC_API_URL` (no se modifica ni se sube). Archivo: `.env.local` (R41). Comprueba: la variable está presente.
-- [ ] T3 -- Añadir `!.env.example` después de `.env*`. Archivo: `.gitignore` de la app (R41). Comprueba: `git check-ignore .env.example` no devuelve nada.
-- [ ] T4 -- `AppHeader`: texto "HealthCore · People — Asistente de Dirección (Austin)" con `Link` a `/` y botón "Nueva candidatura" con `Link` a `/candidates/new`. Archivo: `components/layout/AppHeader.tsx` (R5, R6).
-- [ ] T5 -- Layout: `lang="es"`, `metadata` con título "HealthCore · People — Asistente de Dirección (Austin)" y `AppHeader`; se mantienen las fuentes. Archivo: `app/layout.tsx` (R6).
-- [ ] T6 -- Sustituir el boilerplate de `app/page.tsx` por un marcador temporal (hasta la Fase 4). Archivo: `app/page.tsx` (—).
-- [ ] T7 -- Quitar los estilos de demo del boilerplate. Archivo: `app/globals.css` (—).
-- [ ] T8 -- Eliminar los SVG de `public/` que dejan de usarse. Archivos: `public/*.svg` (—). Comprueba: `grep -rn "\.svg" app components` sin resultados.
+- [x] T1 -- Crear `.env.example` con `NEXT_PUBLIC_API_URL=https://playground.4geeks.com/tracker/api/v1` y un comentario, sin secretos. Archivo: `.env.example` (R41). Comprueba: el archivo solo contiene esa variable y el comentario.
+- [x] T2 -- Comprobar que `.env.local` contiene `NEXT_PUBLIC_API_URL` (no se modifica ni se sube). Archivo: `.env.local` (R41). Comprueba: la variable está presente.
+- [x] T3 -- Añadir `!.env.example` después de `.env*`. Archivo: `.gitignore` de la app (R41). Comprueba: `git check-ignore .env.example` no devuelve nada.
+- [x] T4 -- `AppHeader`: texto "HealthCore · People — Asistente de Dirección (Austin)" con `Link` a `/` y botón "Nueva candidatura" con `Link` a `/candidates/new`. Archivo: `components/layout/AppHeader.tsx` (R5, R6).
+- [x] T5 -- Layout: `lang="es"`, `metadata` con título "HealthCore · People — Asistente de Dirección (Austin)" y `AppHeader`; se mantienen las fuentes. Archivo: `app/layout.tsx` (R6).
+- [x] T6 -- Sustituir el boilerplate de `app/page.tsx` por un marcador temporal (hasta la Fase 4). Archivo: `app/page.tsx` (—).
+- [x] T7 -- Quitar los estilos de demo del boilerplate. Archivo: `app/globals.css` (—).
+- [x] T8 -- Eliminar los SVG de `public/` que dejan de usarse. Archivos: `public/*.svg` (—). Comprueba: `grep -rn "\.svg" app components` sin resultados.
 
 **Comprobaciones y cierre de la Fase 1:**
 
-- [ ] T9 -- `git check-ignore -v .env.local` lo muestra como ignorado y `git check-ignore .env.example` no devuelve nada (R41, criterio 22).
-- [ ] T10 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
-- [ ] T11 -- `npm run dev`: la cabecera aparece en `/` y "Nueva candidatura" lleva a `/candidates/new` (aún 404) sin petición de documento nuevo en la pestaña Red (R5, R6, criterios 19, 21).
-- [ ] T12 -- Actualizar `memory-bank/progress.md` (raíz del repo) con el estado de la Fase 1, **con autorización de Elena** (plan 2.6).
-- [ ] T13 -- Commit de la Fase 1, **con permiso de Elena** (plan 2.6).
+- [x] T9 -- `git check-ignore -v .env.local` lo muestra como ignorado y `git check-ignore .env.example` no devuelve nada (R41, criterio 22).
+- [x] T10 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
+- [x] T11 -- `npm run dev`: la cabecera aparece en `/` y "Nueva candidatura" lleva a `/candidates/new` (aún 404) (R6, criterio 21). La comprobación "sin petición de documento nuevo" pasa a T100a: mientras la ruta no existe, el App Router responde 404 y Next hace una navegación completa a propósito (`fetch-server-response.js`, `!res.ok` → `doMpaNavigation`). Decisión de Elena (2026-12-16).
+- [x] T12 -- Actualizar `memory-bank/progress.md` (raíz del repo) con el estado de la Fase 1, **con autorización de Elena** (plan 2.6).
+- [x] T13 -- Commit de la Fase 1, **con permiso de Elena** (plan 2.6).
 
 ## Fase 2: tipos y utilidades puras (plan §3)
 
@@ -147,6 +147,7 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 **Comprobaciones y cierre de la Fase 7** (solo datos ficticios):
 
 - [ ] T100 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
+- [ ] T100a -- Pestaña Red (grabando, "Mantener registro", filtro Documento): desde `/`, "Nueva candidatura" abre `/candidates/new` sin petición de documento nuevo (R5, criterio 19). Movida desde T11 (decisión de Elena, 2026-12-16).
 - [ ] T101 -- Alta: puesto relleno con "Asistente de Dirección" y editable; al guardar, "Guardando…", detalle con "Candidatura registrada" y "Recibida" / "Pendiente de revisión"; anotar el `id` creado para T107 (criterio 11).
 - [ ] T102 -- Bloqueo del envío sin petición en la pestaña Red: nombre vacío o solo espacios, email `ana@`, años `-1`, LinkedIn `no-es-url`; cada error junto a su campo, en español; años `2.5` aceptados (criterio 13).
 - [ ] T103 -- `trim`: los espacios al inicio y al final no aparecen en el detalle; LinkedIn vacío se ve como "No indicado"; anotar el `id` creado para T107 (R32).

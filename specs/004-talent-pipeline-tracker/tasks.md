@@ -92,27 +92,27 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 5: detalle `/candidates/[id]` (plan §6)
 
-- [ ] T61 -- Crear con `curl` (`POST /records`) la candidatura de pruebas con datos inventados (incluido un campo opcional a `null`) y anotar su `id` para las Fases 5–7. Archivo: ninguno (decisión de Elena, ver cabecera). Comprueba: la respuesta trae `received` / `pending`.
-- [ ] T62 -- `useCandidate(id)`: carga con `getCandidate`; expone `status`, `candidate`, `error`, `notFound` (404) y `retry()`. Archivo: `hooks/useCandidate.ts` (R17, R33).
-- [ ] T63 -- `updateStatusStage(patch)` en `useCandidate`: llama a `patchCandidate` y sustituye la candidatura por la devuelta. Archivo: `hooks/useCandidate.ts` (R20, R35).
-- [ ] T64 -- `CandidateDetail` (`"use client"`): ficha con nombre, email (`mailto:`), teléfono (`tel:`), puesto, LinkedIn y CV (`target="_blank" rel="noopener noreferrer"`), años, estado, etapa, fecha de aplicación y última actualización con `formatDate`; `null` → "No indicado". Archivo: `components/candidate/CandidateDetail.tsx` (R1, R18).
-- [ ] T65 -- Estados de `CandidateDetail`: 404 → "Candidatura no encontrada" con enlace al listado; otro error → `ErrorMessage` con "Reintentar". Archivo: `components/candidate/CandidateDetail.tsx` (R17).
-- [ ] T66 -- Resolver `params` (Promise en Next 16) y renderizar `CandidateDetail` con `id` dentro de `<Suspense>`. Archivo: `app/candidates/[id]/page.tsx` (R5, R40).
-- [ ] T67 -- Enlace "← Volver al listado": `Link` a `/?<query recibida>` sin `saved`. Archivo: `components/candidate/CandidateDetail.tsx` (R19).
-- [ ] T68 -- `StatusStageControls`: dos desplegables con etiquetas; `PATCH` al cambiar con el control deshabilitado; si va bien, vista actualizada y "Cambios guardados"; si falla, valor anterior y error en la sección; sin reglas entre estado y etapa. Montarlo en `CandidateDetail`. Archivos: `components/candidate/StatusStageControls.tsx`, `components/candidate/CandidateDetail.tsx` (R2, R20, R33, R34, R35).
-- [ ] T69 -- Botón "Editar datos" → `Link` a `/candidates/[id]/edit?<query recibida>`. Archivo: `components/candidate/CandidateDetail.tsx` (R21).
-- [ ] T70 -- Aviso de éxito: `saved=created` → "Candidatura registrada"; `saved=updated` → "Cambios guardados", con `SuccessMessage` en la cabecera de la ficha. Archivo: `components/candidate/CandidateDetail.tsx` (R31, R34).
+- [x] T61 -- Crear con `curl` (`POST /records`) la candidatura de pruebas con datos inventados (incluido un campo opcional a `null`) y anotar su `id` para las Fases 5–7. Archivo: ninguno (decisión de Elena, ver cabecera). Comprueba: la respuesta trae `received` / `pending`. Creada el 2026-12-16: `id` `8ff573d3-edb5-49ec-999d-968980537d03` ("Candidata Ficticia Pruebas", `cv_url` a `null`); respuesta 201 con `received` / `pending`.
+- [x] T62 -- `useCandidate(id)`: carga con `getCandidate`; expone `status`, `candidate`, `error`, `notFound` (404) y `retry()`. Archivo: `hooks/useCandidate.ts` (R17, R33).
+- [x] T63 -- `updateStatusStage(patch)` en `useCandidate`: llama a `patchCandidate` y sustituye la candidatura por la devuelta. Archivo: `hooks/useCandidate.ts` (R20, R35).
+- [x] T64 -- `CandidateDetail` (`"use client"`): ficha con nombre, email (`mailto:`), teléfono (`tel:`), puesto, LinkedIn y CV (`target="_blank" rel="noopener noreferrer"`), años, estado, etapa, fecha de aplicación y última actualización con `formatDate`; `null` → "No indicado". Archivo: `components/candidate/CandidateDetail.tsx` (R1, R18).
+- [x] T65 -- Estados de `CandidateDetail`: 404 → "Candidatura no encontrada" con enlace al listado; otro error → `ErrorMessage` con "Reintentar". Archivo: `components/candidate/CandidateDetail.tsx` (R17).
+- [x] T66 -- Resolver `params` (Promise en Next 16) y renderizar `CandidateDetail` con `id` dentro de `<Suspense>`. Archivo: `app/candidates/[id]/page.tsx` (R5, R40).
+- [x] T67 -- Enlace "← Volver al listado": `Link` a `/?<query recibida>` sin `saved`. Archivo: `components/candidate/CandidateDetail.tsx` (R19).
+- [x] T68 -- `StatusStageControls`: dos desplegables con etiquetas; `PATCH` al cambiar con el control deshabilitado; si va bien, vista actualizada y "Cambios guardados"; si falla, valor anterior y error en la sección; sin reglas entre estado y etapa. Montarlo en `CandidateDetail`. Archivos: `components/candidate/StatusStageControls.tsx`, `components/candidate/CandidateDetail.tsx` (R2, R20, R33, R34, R35).
+- [x] T69 -- Botón "Editar datos" → `Link` a `/candidates/[id]/edit?<query recibida>`. Archivo: `components/candidate/CandidateDetail.tsx` (R21).
+- [x] T70 -- Aviso de éxito: `saved=created` → "Candidatura registrada"; `saved=updated` → "Cambios guardados", con `SuccessMessage` en la cabecera de la ficha. Archivo: `components/candidate/CandidateDetail.tsx` (R31, R34).
 
 **Comprobaciones y cierre de la Fase 5:**
 
-- [ ] T71 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
-- [ ] T72 -- Desde un listado filtrado (p. ej. página 2 y "En proceso"), abrir un detalle: todos los campos, `null` como "No indicado" y fechas como "15 dic 2026" (criterio 6).
-- [ ] T73 -- "← Volver al listado" restaura página, filtros y búsqueda (criterio 8).
-- [ ] T74 -- `/candidates/999999999` → "Candidatura no encontrada" con enlace al listado (criterio 7).
-- [ ] T75 -- Sobre la candidatura de T61: cambiar estado y etapa → control deshabilitado, "Cambios guardados" y "Última actualización" cambia; en *Offline*, vuelve al valor anterior y muestra el error (criterio 9).
-- [ ] T76 -- Combinación "Descartada" + "Oferta presentada" aceptada sin bloqueo (R2).
-- [ ] T77 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 5, **con autorización de Elena** (plan 6.8).
-- [ ] T78 -- Commit de la Fase 5, **con permiso de Elena** (plan 6.8).
+- [x] T71 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
+- [x] T72 -- Desde un listado filtrado (p. ej. página 2 y "En proceso"), abrir un detalle: todos los campos, `null` como "No indicado" y fechas como "15 dic 2026" (criterio 6).
+- [x] T73 -- "← Volver al listado" restaura página, filtros y búsqueda (criterio 8).
+- [x] T74 -- `/candidates/999999999` → "Candidatura no encontrada" con enlace al listado (criterio 7).
+- [x] T75 -- Sobre la candidatura de T61: cambiar estado y etapa → control deshabilitado, "Cambios guardados" y "Última actualización" cambia; en *Offline*, vuelve al valor anterior y muestra el error (criterio 9).
+- [x] T76 -- Combinación "Descartada" + "Oferta presentada" aceptada sin bloqueo (R2).
+- [x] T77 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 5, **con autorización de Elena** (plan 6.8).
+- [x] T78 -- Commit de la Fase 5, **con permiso de Elena** (plan 6.8).
 
 ## Fase 6: notas internas (plan §7)
 

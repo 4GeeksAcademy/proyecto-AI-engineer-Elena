@@ -48,19 +48,19 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 3: servicios (plan §4)
 
-- [ ] T29 -- Clase `ApiError` con `status`, `message` en español y `fieldErrors?: Partial<Record<keyof CandidateInput | "content", string>>`. Archivo: `services/apiError.ts` (R7).
-- [ ] T30 -- Traducción a `ApiError`: 404 → "Candidatura no encontrada"; 422 → mensaje propio en español por cada `detail[].loc[1]` conocido; error de red → "No se ha podido conectar con el servidor. Inténtalo de nuevo."; otro → mensaje genérico en español. Nunca se copian los `msg` en inglés. Archivo: `services/apiError.ts` (R7, R8, R30).
-- [ ] T31 -- `request<T>(path, options)`: base `process.env.NEXT_PUBLIC_API_URL`, `async/await`, JSON, fallo de `fetch` como error de red y `ApiError` en respuestas no `ok`. Único `fetch` de la app. Archivo: `services/apiClient.ts` (R7, R8).
-- [ ] T32 -- `getCandidates(filters)` (con `buildApiQuery`) y `getCandidate(id)`. Archivo: `services/candidates.ts` (R4).
-- [ ] T33 -- `createCandidate(input)`, `updateCandidate(id, input)` y `patchCandidate(id, patch)`. Archivo: `services/candidates.ts` (R35).
-- [ ] T34 -- `getNotes(id)`, `addNote(id, content)` (devuelve `Note` sin envolver) y `deleteNote(id, noteId)` (sin cuerpo). Archivo: `services/notes.ts` (R22, R24, R25).
+- [x] T29 -- Clase `ApiError` con `status`, `message` en español y `fieldErrors?: Partial<Record<keyof CandidateInput | "content", string>>`. Archivo: `services/apiError.ts` (R7).
+- [x] T30 -- Traducción a `ApiError`: 404 → "Candidatura no encontrada" (en los endpoints de notas, 404 → "Esta nota ya no existe"; decisión de Elena, 2026-12-16); 422 → mensaje propio en español por cada `detail[].loc[1]` conocido; error de red → "No se ha podido conectar con el servidor. Inténtalo de nuevo."; otro → mensaje genérico en español. Nunca se copian los `msg` en inglés. Archivo: `services/apiError.ts` (R7, R8, R30).
+- [x] T31 -- `request<T>(path, options)`: base `process.env.NEXT_PUBLIC_API_URL`, `async/await`, JSON, fallo de `fetch` como error de red y `ApiError` en respuestas no `ok`. Único `fetch` de la app. Archivo: `services/apiClient.ts` (R7, R8).
+- [x] T32 -- `getCandidates(filters)` (con `buildApiQuery`) y `getCandidate(id)`. Archivo: `services/candidates.ts` (R4).
+- [x] T33 -- `createCandidate(input)`, `updateCandidate(id, input)` y `patchCandidate(id, patch)`. Archivo: `services/candidates.ts` (R35).
+- [x] T34 -- `getNotes(id)`, `addNote(id, content)` (devuelve `Note` sin envolver) y `deleteNote(id, noteId)` (sin cuerpo). Archivo: `services/notes.ts` (R22, R24, R25).
 
 **Comprobaciones y cierre de la Fase 3:**
 
-- [ ] T35 -- `npx tsc --noEmit` y `npm run lint` sin errores; `grep -rn "fetch(" app components hooks lib types` sin resultados (R36).
-- [ ] T36 -- Contrato con `curl` (solo lectura): `GET /records?limit=1` devuelve `{ total, page, limit, data }` y `GET /records/999999999` devuelve 404 con `{ error: "Record not found" }`. Si algo difiere de la spec §3/§5, parar y consultar a Elena (R7, criterio 17).
-- [ ] T37 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 3, **con autorización de Elena** (plan 4.5).
-- [ ] T38 -- Commit de la Fase 3, **con permiso de Elena** (plan 4.5).
+- [x] T35 -- `npx tsc --noEmit` y `npm run lint` sin errores; `grep -rn "fetch(" app components hooks lib types` sin resultados (R36).
+- [x] T36 -- Contrato con `curl` (solo lectura): `GET /records?limit=1` devuelve `{ total, page, limit, data }` y `GET /records/999999999` devuelve 404 con `{ error: "Record not found" }`. Si algo difiere de la spec §3/§5, parar y consultar a Elena (R7, criterio 17).
+- [x] T37 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 3, **con autorización de Elena** (plan 4.5).
+- [x] T38 -- Commit de la Fase 3, **con permiso de Elena** (plan 4.5).
 
 ## Fase 4: listado `/` (plan §5)
 

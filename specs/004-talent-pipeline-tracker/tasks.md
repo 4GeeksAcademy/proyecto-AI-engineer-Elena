@@ -160,18 +160,18 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 8: revisión transversal (plan §9)
 
-- [ ] T110 -- `grep -rnE "in_progress|personal_interview|technical_interview|offer_presented" app components hooks services` solo los encuentra en atributos `value`; recorrido visual de todas las pantallas sin valores crudos (R1, criterio 15).
-- [ ] T111 -- `grep -rnw "any" app components hooks services types lib` sin resultados en código (R38, criterio 17).
-- [ ] T112 -- `fetch` solo en `services/apiClient.ts`; componentes sin llamadas a la API fuera de hooks y servicios; etiquetas solo en `lib/labels.ts` (R36, criterio 18).
-- [ ] T113 -- Todo archivo con `useState`, `useEffect`, `useSearchParams`, `useRouter` o manejadores lleva `"use client"`; los que usan `useSearchParams` están bajo `<Suspense>`; navegación interna con `Link`/`useRouter`, sin `<a href="/…">` (R5, R40, criterio 19).
-- [ ] T114 -- `git diff package.json` (respecto al inicio) sin dependencias nuevas; sin estado global ni contexto para pasar datos (R37, R39, criterio 20).
-- [ ] T115 -- Repasar los criterios 1–22 de la spec §12 en el navegador con la lista de `plan.md` §11.
+- [x] T110 -- `grep -rnE "in_progress|personal_interview|technical_interview|offer_presented" app components hooks services` solo los encuentra en atributos `value`; recorrido visual de todas las pantallas sin valores crudos (R1, criterio 15).
+- [x] T111 -- `grep -rnw "any" app components hooks services types lib` sin resultados en código (R38, criterio 17).
+- [x] T112 -- `fetch` solo en `services/apiClient.ts`; componentes sin llamadas a la API fuera de hooks y servicios; etiquetas solo en `lib/labels.ts` (R36, criterio 18). Excepción permitida: `app/candidates/new/page.tsx` llama a `createCandidate` y `components/form/EditCandidate.tsx` a `updateCandidate`, porque lo piden T97 y T98 y cumplen la spec (§5, R36): no usan `fetch` y todo el acceso a la API sigue en `services/`. Decisión de Elena (2026-12-16).
+- [x] T113 -- Todo archivo con `useState`, `useEffect`, `useSearchParams`, `useRouter` o manejadores lleva `"use client"`; los que usan `useSearchParams` están bajo `<Suspense>`; navegación interna con `Link`/`useRouter`, sin `<a href="/…">` (R5, R40, criterio 19).
+- [x] T114 -- `git diff package.json` (respecto al inicio) sin dependencias nuevas; sin estado global ni contexto para pasar datos (R37, R39, criterio 20).
+- [x] T115 -- Repasar los criterios 1–22 de la spec §12 en el navegador con la lista de `plan.md` §11.
 
 **Comprobaciones y cierre de la Fase 8:**
 
-- [ ] T116 -- Todos los `grep` de T110–T114 dan el resultado esperado y `npm run build` sin errores.
-- [ ] T117 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 8, **con autorización de Elena** (plan 9.7).
-- [ ] T118 -- Commit de la Fase 8, **con permiso de Elena** (plan 9.7).
+- [x] T116 -- Todos los `grep` de T110–T114 dan el resultado esperado y `npm run build` sin errores.
+- [x] T117 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 8, **con autorización de Elena** (plan 9.7).
+- [x] T118 -- Commit de la Fase 8, **con permiso de Elena** (plan 9.7).
 
 ## Documentación y estado (plan §10)
 

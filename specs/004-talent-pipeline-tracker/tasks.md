@@ -175,11 +175,11 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Documentación y estado (plan §10)
 
-- [ ] T119 -- README de la app (sustituye el de `create-next-app`): objetivo y contexto de HealthCore, stack, `.env.example` → `.env.local`, comandos (`npm install`, `npm run dev`, `npm run lint`, `npm run build`), rutas, estructura, decisiones (plan §0 y §1), aviso de API mock compartida (solo datos ficticios) y resultado de la verificación. Archivo: `README.md` (plan 10.1).
-- [ ] T120 -- Marcar las casillas de `plan.md` §11 con el resultado real o dejar constancia de lo no comprobado. Archivo: `specs/004-talent-pipeline-tracker/plan.md` (plan 10.2).
+- [x] T119 -- README de la app (sustituye el de `create-next-app`): objetivo y contexto de HealthCore, stack, `.env.example` → `.env.local`, comandos (`npm install`, `npm run dev`, `npm run lint`, `npm run build`), rutas, estructura, decisiones (plan §0 y §1), aviso de API mock compartida (solo datos ficticios) y resultado de la verificación. Archivo: `README.md` (plan 10.1).
+- [x] T120 -- Marcar las casillas de `plan.md` §11 con el resultado real o dejar constancia de lo no comprobado. Archivo: `specs/004-talent-pipeline-tracker/plan.md` (plan 10.2).
 
 **Comprobaciones y cierre:**
 
-- [ ] T121 -- Revisión manual: el README no contiene comandos que no existan en `package.json` y `plan.md` §11 no marca nada sin comprobar.
-- [ ] T122 -- Actualizar `memory-bank/progress.md` con el Hito 3 (estado, R1–R41, 22 criterios, archivos creados, resultado de lint/tsc/build y de las comprobaciones manuales) y los próximos pasos, **con autorización de Elena** (plan 10.3).
-- [ ] T123 -- Commit final de documentación (`README.md`, `plan.md`, `memory-bank/progress.md`), **con permiso de Elena** (plan 10.4).
+- [x] T121 -- Revisión manual: el README no contiene comandos que no existan en `package.json` y `plan.md` §11 no marca nada sin comprobar.
+- [x] T122 -- Actualizar `memory-bank/progress.md` con el Hito 3 (estado, R1–R41, 22 criterios, archivos creados, resultado de lint/tsc/build y de las comprobaciones manuales) y los próximos pasos, **con autorización de Elena** (plan 10.3).
+- [x] T123 -- Commit final de documentación (`README.md`, `plan.md`, `memory-bank/progress.md`), **con permiso de Elena** (plan 10.4).

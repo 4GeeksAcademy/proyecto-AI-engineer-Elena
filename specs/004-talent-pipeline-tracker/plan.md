@@ -251,13 +251,13 @@ npm run dev         # comprobaciones manuales en http://localhost:3000
 
 Durante la implementación, cada fase termina con `lint` y `tsc` y, desde la Fase 1, con `build` y sus comprobaciones manuales. No hay tests automáticos (fuera de alcance según la spec §1): no se afirmará que "pasan tests". Al final:
 
-- [ ] Criterios 1–5: listado, filtros, búsqueda, paginación y recarga de la URL (§5).
-- [ ] Criterios 6–9: detalle, "No indicado", 404, volver con la query y PATCH con reversión (§6).
-- [ ] Criterio 10: notas listar, añadir y eliminar con confirmación (§7).
-- [ ] Criterios 11–13: alta, edición y validación previa (§8).
-- [ ] Criterio 14: cargando, éxito y error visibles en listado, ficha, PATCH, notas y formulario (pruebas *Offline*).
-- [ ] Criterios 15–16: sin valores crudos y notas solo en el detalle (§9.1, §7).
-- [ ] Criterios 17–20: tipos sin `any`, carpetas separadas, App Router sin recargas y sin librerías de estado ni prop drilling (§9.2–§9.5).
-- [ ] Criterio 21: cabecera, puesto por defecto, sede y etiquetas del briefing.
-- [ ] Criterio 22: `git check-ignore .env.local` lo ignora y `.env.example` está versionado.
-- [ ] Privacidad: los datos de candidaturas son datos personales de personas candidatas (no PHI de pacientes). En pruebas solo se usan datos ficticios, porque la API es compartida y pública; la app no escribe datos personales en `console` ni los guarda en `localStorage`/`sessionStorage`. Antes de usar la herramienta con candidaturas reales, People y Cumplimiento deben aprobar un backend propio, el control de acceso y la retención (fuera del alcance de la spec).
+- [x] Criterios 1–5: listado, filtros, búsqueda, paginación y recarga de la URL (§5). Comprobado por Elena en el navegador (T52–T58).
+- [x] Criterios 6–9: detalle, "No indicado", 404, volver con la query y PATCH con reversión (§6). Comprobado por Elena en el navegador (T72–T76).
+- [x] Criterio 10: notas listar, añadir y eliminar con confirmación (§7). Comprobado por Elena en el navegador (T86–T89).
+- [x] Criterios 11–13: alta, edición y validación previa (§8). Comprobado por Elena en el navegador (T100a–T105).
+- [x] Criterio 14: cargando, éxito y error visibles en listado, ficha, PATCH, notas y formulario (pruebas *Offline*). Comprobado por Elena en modo *Offline* en listado, ficha, `PATCH` y formulario, y con `…/notes` bloqueada en las notas (T57, T75, T89, T106).
+- [x] Criterios 15–16: sin valores crudos y notas solo en el detalle (§9.1, §7). `grep` sin resultados (T90, T110) y recorrido visual de Elena (T115).
+- [x] Criterios 17–20: tipos sin `any`, carpetas separadas, App Router sin recargas y sin librerías de estado ni prop drilling (§9.2–§9.5). `grep` y `git diff` comprobados aquí (T111–T114); navegación sin recarga comprobada por Elena (T100a).
+- [x] Criterio 21: cabecera, puesto por defecto, sede y etiquetas del briefing. Comprobado por Elena en el navegador (T11, T101, T115).
+- [x] Criterio 22: `git check-ignore .env.local` lo ignora y `.env.example` está versionado. `git check-ignore -v .env.local` lo ignora y `.env.example` está versionado (T9).
+- [x] Privacidad: los datos de candidaturas son datos personales de personas candidatas (no PHI de pacientes). En pruebas solo se usan datos ficticios, porque la API es compartida y pública; la app no escribe datos personales en `console` ni los guarda en `localStorage`/`sessionStorage`. Antes de usar la herramienta con candidaturas reales, People y Cumplimiento deben aprobar un backend propio, el control de acceso y la retención (fuera del alcance de la spec). Sin `console`, `localStorage` ni `sessionStorage` (comprobado aquí en la Fase 8). Las pruebas se hicieron con candidaturas ficticias, aunque una tenía un email y un teléfono con apariencia real; las 2 candidaturas de prueba se borraron de la API (T107). La aprobación de People y Cumplimiento sigue pendiente y queda fuera del alcance.

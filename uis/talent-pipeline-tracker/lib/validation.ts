@@ -1,5 +1,5 @@
 // Validación y normalización del formulario de alta y edición (R29, R32).
-import type { CandidateInput } from "@/types/candidate";
+import type { Candidate, CandidateInput } from "@/types/candidate";
 
 // Valores tal como los tiene el formulario: todos los controles devuelven texto.
 export interface CandidateFormValues {
@@ -75,5 +75,18 @@ export function toCandidateInput(values: CandidateFormValues): CandidateInput {
     experience_years: Number(values.experience_years.trim()),
     linkedin_url: linkedin || null,
     cv_url: cv || null,
+  };
+}
+
+// Valores iniciales del formulario de edición a partir de la candidatura (null → campo vacío).
+export function toFormValues(candidate: Candidate): CandidateFormValues {
+  return {
+    full_name: candidate.full_name,
+    email: candidate.email,
+    phone: candidate.phone ?? "",
+    position: candidate.position ?? "",
+    experience_years: String(candidate.experience_years),
+    linkedin_url: candidate.linkedin_url ?? "",
+    cv_url: candidate.cv_url ?? "",
   };
 }

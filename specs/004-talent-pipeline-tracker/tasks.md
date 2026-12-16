@@ -136,27 +136,27 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 7: formulario de alta y edición (plan §8)
 
-- [ ] T93 -- `FormField`: `label` asociado al control y error junto al campo (`aria-describedby`, `aria-invalid`). Archivo: `components/form/FormField.tsx` (R29).
-- [ ] T94 -- `CandidateForm` (`"use client"`): los 7 campos de la spec §8 con sus etiquetas y tipos (`email`, `tel`, `url`, `number` con `step="0.5"` y `min="0"`), sin `status`, `stage`, `id`, `notes_count`, `applied_at` ni `updated_at`; recibe `initialValues` y `onSubmit(input) → Promise<Candidate>`. Archivo: `components/form/CandidateForm.tsx` (R28).
-- [ ] T95 -- Validación previa con `validateCandidateForm` y `noValidate`; con errores no se envía y se muestran junto a cada campo; se envía `toCandidateInput(values)`. Archivo: `components/form/CandidateForm.tsx` (R29, R32).
-- [ ] T96 -- Envío: botón deshabilitado con "Guardando…"; 422 → `fieldErrors` en sus campos o "No se ha podido guardar la candidatura"; lo escrito se conserva si falla. Archivo: `components/form/CandidateForm.tsx` (R30, R31, R33).
-- [ ] T97 -- Alta: valores vacíos y `position = DEFAULT_POSITION`; `onSubmit = createCandidate`; si va bien, `router.push('/candidates/<id>?saved=created')`. Archivo: `app/candidates/new/page.tsx` (R31, R35).
-- [ ] T98 -- `EditCandidate` (`"use client"`): carga con `useCandidate(id)` (carga, error y 404 como el detalle), rellena `CandidateForm`, `onSubmit = updateCandidate`, si va bien `router.push('/candidates/<id>?<query del listado>&saved=updated')`, y enlace "Cancelar" al detalle. Archivo: `components/form/EditCandidate.tsx` (R31, R35).
-- [ ] T99 -- Edición: solo resolver `params` (Promise en Next 16) y renderizar `EditCandidate` con `id` dentro de `<Suspense>`. Archivo: `app/candidates/[id]/edit/page.tsx` (R5, R40).
+- [x] T93 -- `FormField`: `label` asociado al control y error junto al campo (`aria-describedby`, `aria-invalid`). Archivo: `components/form/FormField.tsx` (R29).
+- [x] T94 -- `CandidateForm` (`"use client"`): los 7 campos de la spec §8 con sus etiquetas y tipos (`email`, `tel`, `url`, `number` con `step="0.5"` y `min="0"`), sin `status`, `stage`, `id`, `notes_count`, `applied_at` ni `updated_at`; recibe `initialValues` y `onSubmit(input) → Promise<Candidate>`. Archivo: `components/form/CandidateForm.tsx` (R28).
+- [x] T95 -- Validación previa con `validateCandidateForm` y `noValidate`; con errores no se envía y se muestran junto a cada campo; se envía `toCandidateInput(values)`. Archivo: `components/form/CandidateForm.tsx` (R29, R32).
+- [x] T96 -- Envío: botón deshabilitado con "Guardando…"; 422 → `fieldErrors` en sus campos o "No se ha podido guardar la candidatura"; lo escrito se conserva si falla. Archivo: `components/form/CandidateForm.tsx` (R30, R31, R33).
+- [x] T97 -- Alta: valores vacíos y `position = DEFAULT_POSITION`; `onSubmit = createCandidate`; si va bien, `router.push('/candidates/<id>?saved=created')`. Archivo: `app/candidates/new/page.tsx` (R31, R35).
+- [x] T98 -- `EditCandidate` (`"use client"`): carga con `useCandidate(id)` (carga, error y 404 como el detalle), rellena `CandidateForm`, `onSubmit = updateCandidate`, si va bien `router.push('/candidates/<id>?<query del listado>&saved=updated')`, y enlace "Cancelar" al detalle. Archivo: `components/form/EditCandidate.tsx` (R31, R35).
+- [x] T99 -- Edición: solo resolver `params` (Promise en Next 16) y renderizar `EditCandidate` con `id` dentro de `<Suspense>`. Archivo: `app/candidates/[id]/edit/page.tsx` (R5, R40).
 
 **Comprobaciones y cierre de la Fase 7** (solo datos ficticios):
 
-- [ ] T100 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
-- [ ] T100a -- Pestaña Red (grabando, "Mantener registro", filtro Documento): desde `/`, "Nueva candidatura" abre `/candidates/new` sin petición de documento nuevo (R5, criterio 19). Movida desde T11 (decisión de Elena, 2026-12-16).
-- [ ] T101 -- Alta: puesto relleno con "Asistente de Dirección" y editable; al guardar, "Guardando…", detalle con "Candidatura registrada" y "Recibida" / "Pendiente de revisión"; anotar el `id` creado para T107 (criterio 11).
-- [ ] T102 -- Bloqueo del envío sin petición en la pestaña Red: nombre vacío o solo espacios, email `ana@`, años `-1`, LinkedIn `no-es-url`; cada error junto a su campo, en español; años `2.5` aceptados (criterio 13).
-- [ ] T103 -- `trim`: los espacios al inicio y al final no aparecen en el detalle; LinkedIn vacío se ve como "No indicado"; anotar el `id` creado para T107 (R32).
-- [ ] T104 -- Edición de la candidatura de T61: formulario relleno; cambiar el teléfono y guardar → detalle con "Cambios guardados" y el dato nuevo; "Volver al listado" conserva la query (criterio 12).
-- [ ] T105 -- 422 (prueba negativa temporal): desactivar en local la validación del email, enviar uno que la API rechace, ver el error en español junto a Email (no el `msg` en inglés); revertir y comprobar con `git diff` que no queda (R30).
-- [ ] T106 -- *Offline* al guardar → mensaje de error y el formulario conserva lo escrito (R31, criterio 14).
-- [ ] T107 -- Borrar con `curl` (`DELETE /records/:id`) todas las candidaturas ficticias creadas en las pruebas (T61, T101 y T103). Archivo: ninguno (limpieza de datos de prueba en la API compartida; el endpoint está en el OpenAPI de la API, no en la spec, porque la app no borra candidaturas). Comprueba: `GET /records/:id` de cada `id` devuelve 404.
-- [ ] T108 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 7, **con autorización de Elena** (plan 8.8).
-- [ ] T109 -- Commit de la Fase 7, **con permiso de Elena** (plan 8.8).
+- [x] T100 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
+- [x] T100a -- Pestaña Red (grabando, "Mantener registro", filtro Documento): desde `/`, "Nueva candidatura" abre `/candidates/new` sin petición de documento nuevo (R5, criterio 19). Movida desde T11 (decisión de Elena, 2026-12-16).
+- [x] T101 -- Alta: puesto relleno con "Asistente de Dirección" y editable; al guardar, "Guardando…", detalle con "Candidatura registrada" y "Recibida" / "Pendiente de revisión"; anotar el `id` creado para T107 (criterio 11).
+- [x] T102 -- Bloqueo del envío sin petición en la pestaña Red: nombre vacío o solo espacios, email `ana@`, años `-1`, LinkedIn `no-es-url`; cada error junto a su campo, en español; años `2.5` aceptados (criterio 13).
+- [x] T103 -- `trim`: los espacios al inicio y al final no aparecen en el detalle; LinkedIn vacío se ve como "No indicado"; anotar el `id` creado para T107 (R32).
+- [x] T104 -- Edición de la candidatura de T61: formulario relleno; cambiar el teléfono y guardar → detalle con "Cambios guardados" y el dato nuevo; "Volver al listado" conserva la query (criterio 12).
+- [x] T105 -- 422 (prueba negativa temporal): desactivar en local la validación del email, enviar uno que la API rechace, ver el error en español junto a Email (no el `msg` en inglés); revertir y comprobar con `git diff` que no queda (R30).
+- [x] T106 -- *Offline* al guardar → mensaje de error y el formulario conserva lo escrito (R31, criterio 14).
+- [x] T107 -- Borrar con `curl` (`DELETE /records/:id`) todas las candidaturas ficticias creadas en las pruebas (T61, T101 y T103). Archivo: ninguno (limpieza de datos de prueba en la API compartida; el endpoint está en el OpenAPI de la API, no en la spec, porque la app no borra candidaturas). Comprueba: `GET /records/:id` de cada `id` devuelve 404. Hecho el 2026-12-16: borradas `8ff573d3-edb5-49ec-999d-968980537d03` y `58e61557-fc6f-4021-bf62-5d719e11e17e` (las únicas creadas durante las pruebas; el total de la API pasó de 102 a 100), `DELETE` → 204 y `GET` → 404 en ambas.
+- [x] T108 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 7, **con autorización de Elena** (plan 8.8).
+- [x] T109 -- Commit de la Fase 7, **con permiso de Elena** (plan 8.8).
 
 ## Fase 8: revisión transversal (plan §9)
 

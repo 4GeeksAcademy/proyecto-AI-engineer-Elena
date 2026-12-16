@@ -116,23 +116,23 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 6: notas internas (plan §7)
 
-- [ ] T79 -- `useNotes(id)`: carga con `getNotes`, independiente de la ficha, y ordena de más reciente a más antigua por `created_at` sobre una copia; estado de carga con error y `retry()`. Archivo: `hooks/useNotes.ts` (R22, R23, R33).
-- [ ] T80 -- `add(content)` y `remove(noteId)` en `useNotes`: insertan la nota devuelta al principio o la quitan tras el `DELETE`, con estados de envío y borrado (error y éxito). Archivo: `hooks/useNotes.ts` (R24, R25, R33, R35).
-- [ ] T81 -- `NoteForm`: `textarea` y "Añadir nota", desactivado con `content.trim()` vacío o mientras se envía; envía con `trim` y se vacía al crear. Archivo: `components/notes/NoteForm.tsx` (R24, R32).
-- [ ] T82 -- `NoteList`: contenido y fecha con `formatDate`; "Eliminar" con `window.confirm` antes del `DELETE`; error en la sección si falla. Archivo: `components/notes/NoteList.tsx` (R23, R25).
-- [ ] T83 -- `NotesSection`: usa `useNotes(id)`, con su propia carga y error con "Reintentar", sin afectar a la ficha. Archivo: `components/notes/NotesSection.tsx` (R22, R34).
-- [ ] T84 -- Montar `NotesSection` solo en `CandidateDetail`. Archivo: `components/candidate/CandidateDetail.tsx` (R27).
+- [x] T79 -- `useNotes(id)`: carga con `getNotes`, independiente de la ficha, y ordena de más reciente a más antigua por `created_at` sobre una copia; estado de carga con error y `retry()`. Archivo: `hooks/useNotes.ts` (R22, R23, R33).
+- [x] T80 -- `add(content)` y `remove(noteId)` en `useNotes`: insertan la nota devuelta al principio o la quitan tras el `DELETE`, con estados de envío y borrado (error y éxito). Archivo: `hooks/useNotes.ts` (R24, R25, R33, R35).
+- [x] T81 -- `NoteForm`: `textarea` y "Añadir nota", desactivado con `content.trim()` vacío o mientras se envía; envía con `trim` y se vacía al crear. Archivo: `components/notes/NoteForm.tsx` (R24, R32).
+- [x] T82 -- `NoteList`: contenido y fecha con `formatDate`; "Eliminar" con `window.confirm` antes del `DELETE`; error en la sección si falla. Archivo: `components/notes/NoteList.tsx` (R23, R25).
+- [x] T83 -- `NotesSection`: usa `useNotes(id)`, con su propia carga y error con "Reintentar", sin afectar a la ficha. Archivo: `components/notes/NotesSection.tsx` (R22, R34).
+- [x] T84 -- Montar `NotesSection` solo en `CandidateDetail`. Archivo: `components/candidate/CandidateDetail.tsx` (R27).
 
 **Comprobaciones y cierre de la Fase 6** (sobre la candidatura de T61):
 
-- [ ] T85 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
-- [ ] T86 -- Notas ordenadas de más reciente a más antigua, con fecha (R23).
-- [ ] T87 -- "Añadir nota" desactivado con texto vacío o solo espacios; al añadir, la nota aparece arriba sin recargar y el campo se vacía (criterio 10).
-- [ ] T88 -- "Eliminar": cancelar no borra; aceptar la quita sin recargar (criterio 10).
-- [ ] T89 -- DevTools *Block request URL* sobre `…/notes`: la ficha se ve y solo la sección de notas muestra el error (R22).
-- [ ] T90 -- `grep -rn "NotesSection\|getNotes" components/candidates app/page.tsx` sin resultados (criterio 16).
-- [ ] T91 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 6, **con autorización de Elena** (plan 7.6).
-- [ ] T92 -- Commit de la Fase 6, **con permiso de Elena** (plan 7.6).
+- [x] T85 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores.
+- [x] T86 -- Notas ordenadas de más reciente a más antigua, con fecha (R23).
+- [x] T87 -- "Añadir nota" desactivado con texto vacío o solo espacios; al añadir, la nota aparece arriba sin recargar y el campo se vacía (criterio 10).
+- [x] T88 -- "Eliminar": cancelar no borra; aceptar la quita sin recargar (criterio 10).
+- [x] T89 -- DevTools *Block request URL* sobre `…/notes`: la ficha se ve y solo la sección de notas muestra el error (R22).
+- [x] T90 -- `grep -rn "NotesSection\|getNotes" components/candidates app/page.tsx` sin resultados (criterio 16).
+- [x] T91 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 6, **con autorización de Elena** (plan 7.6).
+- [x] T92 -- Commit de la Fase 6, **con permiso de Elena** (plan 7.6).
 
 ## Fase 7: formulario de alta y edición (plan §8)
 

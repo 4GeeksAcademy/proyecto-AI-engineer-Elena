@@ -10,6 +10,7 @@ import LoadingMessage from "@/components/feedback/LoadingMessage";
 import ErrorMessage from "@/components/feedback/ErrorMessage";
 import SuccessMessage from "@/components/feedback/SuccessMessage";
 import StatusStageControls from "@/components/candidate/StatusStageControls";
+import NotesSection from "@/components/notes/NotesSection";
 
 interface CandidateDetailProps {
   id: string;
@@ -156,6 +157,8 @@ export default function CandidateDetail({ id }: CandidateDetailProps) {
       </section>
 
       <StatusStageControls candidate={candidate} onSave={updateStatusStage} />
+
+      <NotesSection candidateId={candidate.id} />
     </div>
   );
 }

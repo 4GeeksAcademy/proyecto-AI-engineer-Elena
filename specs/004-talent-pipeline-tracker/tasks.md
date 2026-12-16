@@ -64,31 +64,31 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 4: listado `/` (plan §5)
 
-- [ ] T39 -- `LoadingMessage`, que se renderiza dentro de la sección que lo usa. Archivo: `components/feedback/LoadingMessage.tsx` (R15, R33, R34).
-- [ ] T40 -- `ErrorMessage`: texto y botón "Reintentar" opcional. Archivo: `components/feedback/ErrorMessage.tsx` (R15, R33, R34).
-- [ ] T41 -- `SuccessMessage`, sin toasts. Archivo: `components/feedback/SuccessMessage.tsx` (R33, R34).
-- [ ] T42 -- `useDebouncedValue(value, DEBOUNCE_MS)`. Archivo: `hooks/useDebouncedValue.ts` (R11).
-- [ ] T43 -- `useCandidates(filters)`: llama a `getCandidates` cuando cambian los filtros; expone `status`, `data`, `error` y `retry()`; descarta respuestas tardías. Archivo: `hooks/useCandidates.ts` (R12, R15, R33).
-- [ ] T44 -- `CandidateFilters`: desplegables Estado y Etapa con "Todos" y las etiquetas de `lib/labels.ts`. Archivo: `components/candidates/CandidateFilters.tsx` (R1, R10).
-- [ ] T45 -- `SearchInput`: estado local inicializado desde la URL y actualización de `search` con debounce. Archivo: `components/candidates/SearchInput.tsx` (R11, R14).
-- [ ] T46 -- `CandidateTable`: nombre, puesto (`null` → "No indicado"), estado y etapa con etiqueta, y fecha con `formatDate`; fila completa con `Link` a `/candidates/[id]?<query actual>`; sin notas ni `notes_count`. Archivo: `components/candidates/CandidateTable.tsx` (R1, R9, R16, R19, R27).
-- [ ] T47 -- `Pagination`: "Anterior" / "Siguiente" y "Página X de Y" con `Y = max(1, ceil(total / limit))`; desactivados en la primera y la última página. Archivo: `components/candidates/Pagination.tsx` (R13).
-- [ ] T48 -- `CandidateList` (`"use client"`): lee filtros con `useSearchParams` + `parseListParams`, escribe con `router.replace` + `buildListQuery`, `page = 1` al cambiar filtro o búsqueda, y "Limpiar filtros" → `/`. Archivo: `components/candidates/CandidateList.tsx` (R10, R12, R14, R39, R40).
-- [ ] T49 -- Estados de `CandidateList`: cargando, error con "Reintentar" y vacío con "No hay candidaturas que coincidan con los filtros". Archivo: `components/candidates/CandidateList.tsx` (R15, R33).
-- [ ] T50 -- Renderizar `CandidateList` dentro de `<Suspense fallback={<LoadingMessage />}>`. Archivo: `app/page.tsx` (R40).
+- [x] T39 -- `LoadingMessage`, que se renderiza dentro de la sección que lo usa. Archivo: `components/feedback/LoadingMessage.tsx` (R15, R33, R34).
+- [x] T40 -- `ErrorMessage`: texto y botón "Reintentar" opcional. Archivo: `components/feedback/ErrorMessage.tsx` (R15, R33, R34).
+- [x] T41 -- `SuccessMessage`, sin toasts. Archivo: `components/feedback/SuccessMessage.tsx` (R33, R34).
+- [x] T42 -- `useDebouncedValue(value, DEBOUNCE_MS)`. Archivo: `hooks/useDebouncedValue.ts` (R11).
+- [x] T43 -- `useCandidates(filters)`: llama a `getCandidates` cuando cambian los filtros; expone `status`, `data`, `error` y `retry()`; descarta respuestas tardías. Archivo: `hooks/useCandidates.ts` (R12, R15, R33).
+- [x] T44 -- `CandidateFilters`: desplegables Estado y Etapa con "Todos" y las etiquetas de `lib/labels.ts`. Archivo: `components/candidates/CandidateFilters.tsx` (R1, R10).
+- [x] T45 -- `SearchInput`: estado local inicializado desde la URL y actualización de `search` con debounce. Archivo: `components/candidates/SearchInput.tsx` (R11, R14).
+- [x] T46 -- `CandidateTable`: nombre, puesto (`null` → "No indicado"), estado y etapa con etiqueta, y fecha con `formatDate`; fila completa con `Link` a `/candidates/[id]?<query actual>`; sin notas ni `notes_count`. Archivo: `components/candidates/CandidateTable.tsx` (R1, R9, R16, R19, R27).
+- [x] T47 -- `Pagination`: "Anterior" / "Siguiente" y "Página X de Y" con `Y = max(1, ceil(total / limit))`; desactivados en la primera y la última página. Archivo: `components/candidates/Pagination.tsx` (R13).
+- [x] T48 -- `CandidateList` (`"use client"`): lee filtros con `useSearchParams` + `parseListParams`, escribe con `router.replace` + `buildListQuery`, `page = 1` al cambiar filtro o búsqueda, y "Limpiar filtros" → `/`. Archivo: `components/candidates/CandidateList.tsx` (R10, R12, R14, R39, R40).
+- [x] T49 -- Estados de `CandidateList`: cargando, error con "Reintentar" y vacío con "No hay candidaturas que coincidan con los filtros". Archivo: `components/candidates/CandidateList.tsx` (R15, R33).
+- [x] T50 -- Renderizar `CandidateList` dentro de `<Suspense fallback={<LoadingMessage />}>`. Archivo: `app/page.tsx` (R40).
 
 **Comprobaciones y cierre de la Fase 4** (`npm run dev`):
 
-- [ ] T51 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores (R40).
-- [ ] T52 -- 20 filas con las 5 columnas y etiquetas en español; ningún valor crudo visible (criterios 1, 15).
-- [ ] T53 -- Estado + Etapa + búsqueda combinados actualizan URL y tabla sin recarga; cualquier cambio vuelve a `page` 1 (criterios 2–4).
-- [ ] T54 -- Pestaña Red: al escribir en la búsqueda sale una sola petición ~300 ms después de dejar de teclear (R11, criterio 3).
-- [ ] T55 -- Recargar y abrir la URL en otra pestaña muestra el mismo listado (criterio 5).
-- [ ] T56 -- "Página X de Y" correcto; "Anterior" desactivado en la página 1 y "Siguiente" en la última (criterio 4).
-- [ ] T57 -- Filtros sin resultados → mensaje de vacío; *Offline* → error en español y "Reintentar" funciona al reconectar (criterio 14).
-- [ ] T58 -- Pulsar una fila abre `/candidates/[id]?…` conservando la query (R19).
-- [ ] T59 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 4, **con autorización de Elena** (plan 5.11).
-- [ ] T60 -- Commit de la Fase 4, **con permiso de Elena** (plan 5.11).
+- [x] T51 -- `npm run lint`, `npx tsc --noEmit` y `npm run build` sin errores (R40).
+- [x] T52 -- 20 filas con las 5 columnas y etiquetas en español; ningún valor crudo visible (criterios 1, 15).
+- [x] T53 -- Estado + Etapa + búsqueda combinados actualizan URL y tabla sin recarga; cualquier cambio vuelve a `page` 1 (criterios 2–4).
+- [x] T54 -- Pestaña Red: al escribir en la búsqueda sale una sola petición ~300 ms después de dejar de teclear (R11, criterio 3).
+- [x] T55 -- Recargar y abrir la URL en otra pestaña muestra el mismo listado (criterio 5).
+- [x] T56 -- "Página X de Y" correcto; "Anterior" desactivado en la página 1 y "Siguiente" en la última (criterio 4).
+- [x] T57 -- Filtros sin resultados → mensaje de vacío; *Offline* → error en español y "Reintentar" funciona al reconectar (criterio 14).
+- [x] T58 -- Pulsar una fila abre `/candidates/[id]?…` conservando la query (R19).
+- [x] T59 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 4, **con autorización de Elena** (plan 5.11).
+- [x] T60 -- Commit de la Fase 4, **con permiso de Elena** (plan 5.11).
 
 ## Fase 5: detalle `/candidates/[id]` (plan §6)
 

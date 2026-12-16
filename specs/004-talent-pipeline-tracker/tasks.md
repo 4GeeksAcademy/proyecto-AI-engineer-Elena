@@ -27,24 +27,24 @@ En las pruebas manuales solo se usan datos **ficticios**, porque la API del play
 
 ## Fase 2: tipos y utilidades puras (plan §3)
 
-- [ ] T14 -- `CandidateStatus` y `CandidateStage` como uniones de literales copiadas de la spec §2. Archivo: `types/candidate.ts` (R2, R38).
-- [ ] T15 -- `Candidate` con los 13 campos de la spec §3 (sin `notes`; fechas ISO como `string`; `phone`, `position`, `linkedin_url` y `cv_url` como `string | null`) y `Note`. Archivo: `types/candidate.ts` (R3, R4, R38).
-- [ ] T16 -- `CandidatesResponse` (`{ total, page, limit, data }`) y `NotesResponse` (`{ data, meta: { total } }`). Archivo: `types/candidate.ts` (R38).
-- [ ] T17 -- `CandidateInput`, `CandidatePatch` y `CandidateFilters`, campo a campo según la spec §3. Archivo: `types/candidate.ts` (R38).
-- [ ] T18 -- `STATUS_LABELS: Record<CandidateStatus, string>`, `STAGE_LABELS: Record<CandidateStage, string>` con las etiquetas literales del briefing, y las listas ordenadas de opciones para los desplegables. Archivo: `lib/labels.ts` (R1).
-- [ ] T19 -- Constantes `PAGE_SIZE = 20`, `DEBOUNCE_MS = 300` y `DEFAULT_POSITION = "Asistente de Dirección"`. Archivo: `lib/constants.ts` (R11, R13).
-- [ ] T20 -- `formatDate(iso)` con `Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })`, sin el punto final del mes ("15 dic 2026"). Archivo: `lib/dates.ts` (R18).
-- [ ] T21 -- `parseListParams(searchParams) → CandidateFilters`: descarta `status`/`stage` desconocidos y usa `page = 1` si no es un entero ≥ 1. Archivo: `lib/queryParams.ts` (R12, R13).
-- [ ] T22 -- `buildListQuery(filters)` (omite los vacíos y `page=1`) y `buildApiQuery(filters)` (igual, con `limit=20`). Archivo: `lib/queryParams.ts` (R12, R13).
-- [ ] T23 -- `validateCandidateForm(values)`: errores por campo con mensajes en español (nombre, teléfono y puesto no vacíos tras `trim`; email con formato válido; años numéricos ≥ 0, admite `.5`; LinkedIn y CV, si se rellenan, URL válida con `new URL()` y protocolo `http`/`https`). Archivo: `lib/validation.ts` (R29).
-- [ ] T24 -- `toCandidateInput(values) → CandidateInput`: `trim` en todos los textos, años a `number` y URL vacías a `null`. Archivo: `lib/validation.ts` (R32).
+- [x] T14 -- `CandidateStatus` y `CandidateStage` como uniones de literales copiadas de la spec §2. Archivo: `types/candidate.ts` (R2, R38).
+- [x] T15 -- `Candidate` con los 13 campos de la spec §3 (sin `notes`; fechas ISO como `string`; `phone`, `position`, `linkedin_url` y `cv_url` como `string | null`) y `Note`. Archivo: `types/candidate.ts` (R3, R4, R38).
+- [x] T16 -- `CandidatesResponse` (`{ total, page, limit, data }`) y `NotesResponse` (`{ data, meta: { total } }`). Archivo: `types/candidate.ts` (R38).
+- [x] T17 -- `CandidateInput`, `CandidatePatch` y `CandidateFilters`, campo a campo según la spec §3. Archivo: `types/candidate.ts` (R38).
+- [x] T18 -- `STATUS_LABELS: Record<CandidateStatus, string>`, `STAGE_LABELS: Record<CandidateStage, string>` con las etiquetas literales del briefing, y las listas ordenadas de opciones para los desplegables. Archivo: `lib/labels.ts` (R1).
+- [x] T19 -- Constantes `PAGE_SIZE = 20`, `DEBOUNCE_MS = 300` y `DEFAULT_POSITION = "Asistente de Dirección"`. Archivo: `lib/constants.ts` (R11, R13).
+- [x] T20 -- `formatDate(iso)` con `Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric" })`, sin el punto final del mes ("15 dic 2026"). Archivo: `lib/dates.ts` (R18).
+- [x] T21 -- `parseListParams(searchParams) → CandidateFilters`: descarta `status`/`stage` desconocidos y usa `page = 1` si no es un entero ≥ 1. Archivo: `lib/queryParams.ts` (R12, R13).
+- [x] T22 -- `buildListQuery(filters)` (omite los vacíos y `page=1`) y `buildApiQuery(filters)` (igual, con `limit=20`). Archivo: `lib/queryParams.ts` (R12, R13).
+- [x] T23 -- `validateCandidateForm(values)`: errores por campo con mensajes en español (nombre, teléfono y puesto no vacíos tras `trim`; email con formato válido; años numéricos ≥ 0, admite `.5`; LinkedIn y CV, si se rellenan, URL válida con `new URL()` y protocolo `http`/`https`). Archivo: `lib/validation.ts` (R29).
+- [x] T24 -- `toCandidateInput(values) → CandidateInput`: `trim` en todos los textos, años a `number` y URL vacías a `null`. Archivo: `lib/validation.ts` (R32).
 
 **Comprobaciones y cierre de la Fase 2:**
 
-- [ ] T25 -- `npx tsc --noEmit` y `npm run lint` sin errores; `grep -rnw "any" types lib` sin resultados (R38, criterio 17).
-- [ ] T26 -- Revisión manual: las 9 etiquetas de `lib/labels.ts` coinciden carácter a carácter con el briefing, y `Candidate` tiene los 13 campos sin `notes` (R1, R4, criterios 15, 17).
-- [ ] T27 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 2, **con autorización de Elena** (plan 3.8).
-- [ ] T28 -- Commit de la Fase 2, **con permiso de Elena** (plan 3.8).
+- [x] T25 -- `npx tsc --noEmit` y `npm run lint` sin errores; `grep -rnw "any" types lib` sin resultados (R38, criterio 17).
+- [x] T26 -- Revisión manual: las 9 etiquetas de `lib/labels.ts` coinciden carácter a carácter con el briefing, y `Candidate` tiene los 13 campos sin `notes` (R1, R4, criterios 15, 17).
+- [x] T27 -- Actualizar `memory-bank/progress.md` con el estado de la Fase 2, **con autorización de Elena** (plan 3.8).
+- [x] T28 -- Commit de la Fase 2, **con permiso de Elena** (plan 3.8).
 
 ## Fase 3: servicios (plan §4)
 

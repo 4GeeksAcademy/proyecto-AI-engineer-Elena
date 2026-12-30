@@ -1,5 +1,7 @@
 # HealthCore Digital: Contexto Técnico
 
+> **Actualización (2026-12-17): la propuesta de backend NestJS de este documento queda descartada.** El backend será FastAPI, como pide el ejercicio. La arquitectura vigente del backend está en [`docs/arquitectura/architecture_proposal.md`](../docs/arquitectura/architecture_proposal.md): backend único en `services/api/`, organizado por dominio, con arquitectura en capas y puertos y adaptadores en los bordes. Las filas "Backend de producto" e "Integración clínica" de la tabla del apartado 1 ya no aplican. Los principios de privacidad, jurisdicción, auditoría y operación de este documento siguen siendo válidos como contexto.
+
 > **Estado:** propuesta arquitectónica inicial, basada en `context-healthcore.md` y `memory-bank/projectBrief.md`. El briefing no identifica los proveedores cloud ni los productos EHR actuales. Las decisiones de proveedor de este documento son recomendaciones que deben validarse con inventario técnico, contratos, Seguridad y Cumplimiento antes de procesar datos reales.
 
 ## Contexto y principios
